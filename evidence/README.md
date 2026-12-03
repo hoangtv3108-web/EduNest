@@ -17,3 +17,14 @@
 
 ## Số liệu "trước" (chỉ số 1 và 2)
 Nhật ký bấm giờ và số liệu đo ban đầu: thư mục [do-truoc/](do-truoc/).
+
+BƯỚC 1: KIỂM TRA MÔI TRƯỜNG CÀI ĐẶT
+![alt text](image.png)
+KIỂM TRA CẤU HÌNH DOCKER COMPOSE PROD
+docker compose -f docker-compose.yml -f docker-compose.prod.yml config
+BUILD THỬ DOCKER IMAGE ĐỘC LẬP
+  ![alt text](image-1.png)
+CHẠY TOÀN BỘ BẰNG DOCKER COMPOSE
+  ![alt text](image-2.png)
+PUSH LÊN GITHUB VÀ LẤY LINK CI XANH
+    

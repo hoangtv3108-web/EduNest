@@ -66,8 +66,70 @@ jobs:
           node-version: '20'
           cache: npm
           cache-dependency-path: frontend/package-lock.json
-      - run: npm ci && npm run build
+      - run: npm ci
         working-directory: frontend
+      - name: Chạy test frontend
+        run: npm test
+        working-directory: frontend
+      - run: npm run build
+        working-directory: frontend
+        env:
+          VITE_KEYCLOAK_URL: https://auth.example.com
+
+  prod-config:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Kiểm tra cú pháp script
+        run: |
+          sh -n db/init-prod/01_roles.sh
+          sh -n infra/backup/backup.sh
+
+      - name: Kiểm tra file realm Keycloak
+        run: |
+          python3 - <<'EOF'
+          import json
+          json.load(open('infra/keycloak/edunest-realm.json', encoding='utf-8'))
+          d = json.load(open('infra/keycloak-prod/edunest-realm.prod.json', encoding='utf-8'))
+          web = [c for c in d['clients'] if c['clientId'] == 'edunest-web'][0]
+          back = [c for c in d['clients'] if c['clientId'] == 'edunest-backend'][0]
+          assert web['directAccessGrantsEnabled'] is False, 'client web không được bật đăng nhập mật khẩu trực tiếp'
+          assert web['redirectUris'] == ['${APP_URL}/*'], 'redirectUris prod phải lấy từ APP_URL'
+          assert back['secret'] == '${KC_BACKEND_CLIENT_SECRET}', 'secret backend phải lấy từ biến môi trường'
+          print('Realm prod hợp lệ')
+          EOF
+
+      - name: Compose prod phải từ chối khi thiếu biến bắt buộc
+        run: |
+          if docker compose -f docker-compose.prod.yml config > /dev/null 2>&1; then
+            echo "Compose prod đáng lẽ phải báo lỗi khi thiếu biến bắt buộc"
+            exit 1
+          fi
+
+      - name: Compose prod hợp lệ khi đủ biến, và chỉ mở cổng cần thiết
+        run: |
+          cp .env.example .env
+          docker compose -f docker-compose.prod.yml --env-file .env config --format json > resolved.json
+          python3 - <<'EOF'
+          import json, sys
+          cfg = json.load(open('resolved.json'))
+          cho_phep = {('caddy', '80'), ('caddy', '443'), ('keycloak', '8081')}
+          sai = []
+          for ten, svc in cfg['services'].items():
+              for p in svc.get('ports') or []:
+                  if (ten, str(p.get('published'))) not in cho_phep:
+                      sai.append((ten, p))
+                  if ten == 'keycloak' and p.get('host_ip') != '127.0.0.1':
+                      sai.append((ten, p))
+          if sai:
+              print('Cổng không được phép mở ra ngoài:', sai)
+              sys.exit(1)
+          print('Cổng mở ra ngoài hợp lệ')
+          EOF
+
+      - name: Build image frontend và backend bản prod
+        run: docker compose -f docker-compose.prod.yml --env-file .env build frontend backend
 
   compose-smoke:
     needs: [backend, frontend]

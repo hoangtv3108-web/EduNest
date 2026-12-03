@@ -1,0 +1,22 @@
+# Caddy tự xin và tự gia hạn chứng chỉ Let's Encrypt cho hai tên miền.
+{
+	email {$ACME_EMAIL}
+}
+
+{$APP_DOMAIN} {
+	encode zstd gzip
+	header Strict-Transport-Security "max-age=31536000; includeSubDomains"
+	reverse_proxy frontend:80
+}
+
+{$AUTH_DOMAIN} {
+	encode zstd gzip
+	header Strict-Transport-Security "max-age=31536000; includeSubDomains"
+
+	# Không để lộ giao diện quản trị Keycloak ra internet.
+	# Quản trị qua SSH tunnel: ssh -L 8081:localhost:8081 user@server rồi mở http://localhost:8081
+	@khongCongKhai path /admin /admin/* /realms/master /realms/master/* /health /health/* /metrics /metrics/*
+	respond @khongCongKhai 403
+
+	reverse_proxy keycloak:8080
+}

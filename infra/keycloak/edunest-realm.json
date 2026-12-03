@@ -30,16 +30,20 @@
             "protocol": "openid-connect",
             "publicClient": true,
             "standardFlowEnabled": true,
-            "directAccessGrantsEnabled": true,
+            "directAccessGrantsEnabled": false,
             "redirectUris": [
                 "http://localhost:3000/*",
+                "https://localhost:3443/*",
                 "http://localhost:5173/*"
             ],
             "webOrigins": [
-                "+"
+                "http://localhost:3000",
+                "https://localhost:3443",
+                "http://localhost:5173"
             ],
             "attributes": {
-                "pkce.code.challenge.method": "S256"
+                "pkce.code.challenge.method": "S256",
+                "post.logout.redirect.uris": "http://localhost:3000/*##https://localhost:3443/*##http://localhost:5173/*"
             },
             "protocolMappers": [
                 {
@@ -97,5 +101,15 @@
                 }
             }
         ]
-    }
-}   
+    },
+    "sslRequired": "external",
+    "bruteForceProtected": true,
+    "failureFactor": 5,
+    "maxFailureWaitSeconds": 900,
+    "minimumQuickLoginWaitSeconds": 60,
+    "permanentLockout": false,
+    "resetPasswordAllowed": false,
+    "ssoSessionIdleTimeout": 28800,
+    "ssoSessionMaxLifespan": 36000,
+    "passwordPolicy": "length(8) and notUsername"
+}

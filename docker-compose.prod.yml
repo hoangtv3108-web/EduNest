@@ -1,14 +1,134 @@
-# Dùng thêm trên máy chủ cloud: mở cổng 80 cho web.
+name: edunest
+
 services:
-  backend:
+  db:
+    image: postgres:18
+    restart: unless-stopped
     environment:
+      POSTGRES_DB: edunest
+      POSTGRES_USER: ${POSTGRES_ADMIN_USER:-edunest}
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:?Thiếu POSTGRES_ADMIN_PASSWORD trong .env}
+      APP_DB_PASSWORD: ${DB_PASSWORD:?Thiếu DB_PASSWORD trong .env}
+      OWNER_DB_PASSWORD: ${FLYWAY_PASSWORD:?Thiếu FLYWAY_PASSWORD trong .env}
+      KEYCLOAK_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?Thiếu KEYCLOAK_DB_PASSWORD trong .env}
+    volumes:
+      - pgdata:/var/lib/postgresql
+      - ./db/init-prod:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U ${POSTGRES_ADMIN_USER:-edunest} -d edunest" ]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:24.0.5
+    restart: unless-stopped
+    command: start --import-realm
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://db:5432/keycloak
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD}
+      KC_HOSTNAME: ${AUTH_DOMAIN:?Thiếu AUTH_DOMAIN trong .env}
+      KC_HOSTNAME_STRICT_HTTPS: "true"
+      KC_HOSTNAME_ADMIN_URL: http://localhost:8081
+      KC_HTTP_ENABLED: "true"
+      KC_PROXY: edge
+      KEYCLOAK_ADMIN: ${KEYCLOAK_ADMIN_USER:-edunest-admin}
+      KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?Thiếu KEYCLOAK_ADMIN_PASSWORD trong .env}
+      # Các biến dưới đây được file realm thay vào (${...}) khi import lần đầu
+      APP_URL: https://${APP_DOMAIN:?Thiếu APP_DOMAIN trong .env}
+      KC_BACKEND_CLIENT_SECRET: ${KEYCLOAK_CLIENT_SECRET:?Thiếu KEYCLOAK_CLIENT_SECRET trong .env}
+      SMTP_HOST: ${SMTP_HOST:?Thiếu SMTP_HOST trong .env}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:?Thiếu SMTP_USER trong .env}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:?Thiếu SMTP_PASSWORD trong .env}
+      SMTP_FROM: ${SMTP_FROM:?Thiếu SMTP_FROM trong .env}
+    volumes:
+      - ./infra/keycloak-prod/edunest-realm.prod.json:/opt/keycloak/data/import/edunest-realm.json:ro    ports:
+      - "127.0.0.1:8081:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      JAVA_TOOL_OPTIONS: -Duser.timezone=Asia/Ho_Chi_Minh
       DB_URL: jdbc:postgresql://db:5432/edunest
       DB_USER: edunest_app
-      DB_PASSWORD: ${DB_PASSWORD:?Thiếu DB_PASSWORD trong .env}
+      DB_PASSWORD: ${DB_PASSWORD}
       FLYWAY_USER: edunest_owner
-      FLYWAY_PASSWORD: ${FLYWAY_PASSWORD:?Thiếu FLYWAY_PASSWORD trong .env}
-      KEYCLOAK_CLIENT_SECRET: ${KEYCLOAK_CLIENT_SECRET:?Thiếu KEYCLOAK_CLIENT_SECRET trong .env}
+      FLYWAY_PASSWORD: ${FLYWAY_PASSWORD}
+      KEYCLOAK_BASE_URL: http://keycloak:8080
+      KEYCLOAK_ISSUER_URI: https://${AUTH_DOMAIN}/realms/edunest
+      KEYCLOAK_JWK_SET_URI: http://keycloak:8080/realms/edunest/protocol/openid-connect/certs
+      KEYCLOAK_CLIENT_SECRET: ${KEYCLOAK_CLIENT_SECRET}
+      SMTP_HOST: ${SMTP_HOST}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER}
+      SMTP_PASSWORD: ${SMTP_PASSWORD}
+      NHAC_NO_EMAIL_FROM: ${SMTP_FROM}
+      NHAC_NO_KENH_GUI: ${NHAC_NO_KENH_GUI:-EMAIL}
+      ZALO_ZNS_WEBHOOK_URL: ${ZALO_ZNS_WEBHOOK_URL:-}
+      ZALO_ZNS_ACCESS_TOKEN: ${ZALO_ZNS_ACCESS_TOKEN:-}
+      ZALO_ZNS_TEMPLATE_ID: ${ZALO_ZNS_TEMPLATE_ID:-}
+    depends_on:
+      db:
+        condition: service_healthy
+      keycloak:
+        condition: service_started
 
   frontend:
+    build:
+      context: ./frontend
+      args:
+        NGINX_MODE: prod
+        VITE_KEYCLOAK_URL: https://${AUTH_DOMAIN}
+    restart: unless-stopped
+    environment:
+      AUTH_DOMAIN: ${AUTH_DOMAIN}
+    depends_on:
+      - backend
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN}
+      AUTH_DOMAIN: ${AUTH_DOMAIN}
+      ACME_EMAIL: ${ACME_EMAIL:?Thiếu ACME_EMAIL trong .env}
     ports:
       - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./infra/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - frontend
+      - keycloak
+
+  backup:
+    image: postgres:18
+    restart: unless-stopped
+    entrypoint: [ "/bin/sh", "/backup.sh" ]
+    environment:
+      PGHOST: db
+      PGUSER: ${POSTGRES_ADMIN_USER:-edunest}
+      PGPASSWORD: ${POSTGRES_ADMIN_PASSWORD}
+      BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-14}
+    volumes:
+      - ./infra/backup/backup.sh:/backup.sh:ro
+      - ./backups:/backups
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  caddy_data:
+  caddy_config:

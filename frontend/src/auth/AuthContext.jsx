@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import { parseJwt } from './jwt'
-import { getTokens, loginWithPassword, logout as doLogout, subscribe } from './tokenStore'
+import { getTokens, logout as doLogout, startLogin, subscribe } from './tokenStore'
 
 const AuthContext = createContext(null)
 
@@ -22,10 +22,11 @@ function userFromTokens(tokens) {
 export function AuthProvider({ children }) {
     const [user, setUser] = useState(() => userFromTokens(getTokens()))
 
-    // Token bị xoá (hết hạn, đăng xuất ở tab khác...) thì cập nhật giao diện.
+    // Token bị xoá (hết hạn, đăng xuất...) thì cập nhật giao diện.
     useEffect(() => subscribe(() => setUser(userFromTokens(getTokens()))), [])
 
-    const login = useCallback((email, password) => loginWithPassword(email, password), [])
+    // login({ returnTo, loginHint }): chuyển sang trang đăng nhập của Keycloak.
+    const login = useCallback((options) => startLogin(options), [])
     const logout = useCallback(() => doLogout(), [])
 
     const value = useMemo(

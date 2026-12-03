@@ -1,0 +1,19 @@
+from openpyxl import Workbook
+from openpyxl.styles import Font, PatternFill
+wb = Workbook(); ws = wb.active; ws.title = 'Học viên'
+ws.append(['Họ tên phụ huynh', 'SĐT/Zalo', 'Email', 'Họ tên học viên', 'Ngày sinh (dd/MM/yyyy)'])
+for c in ws[1]:
+    c.font = Font(bold=True, color='FFFFFF'); c.fill = PatternFill('solid', fgColor='2F5D8A')
+for col, w in zip('ABCDE', [26, 16, 30, 26, 22]): ws.column_dimensions[col].width = w
+for r in range(2, 502):
+    ws.cell(r, 2).number_format = '@'; ws.cell(r, 5).number_format = '@'
+g = wb.create_sheet('Hướng dẫn')
+for line in ['EduNest - Nhập học viên từ Excel',
+             'Điền dữ liệu ở sheet "Học viên", mỗi dòng một học viên, KHÔNG xoá hàng tiêu đề.',
+             'Bắt buộc: Họ tên phụ huynh, SĐT/Zalo, Họ tên học viên. Email và Ngày sinh có thể để trống.',
+             'Ngày sinh theo dạng dd/MM/yyyy (ví dụ 25/03/2015).',
+             'Phụ huynh được nhận diện theo SĐT/Zalo: nhiều học viên cùng SĐT sẽ gắn vào một phụ huynh.',
+             'Tối đa 2MB, định dạng .xlsx. Hệ thống có bước Xem trước trước khi nhập chính thức.']:
+    g.append([line])
+g.column_dimensions['A'].width = 110
+wb.save('frontend/public/mau-hoc-vien.xlsx')

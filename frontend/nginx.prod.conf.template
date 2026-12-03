@@ -1,0 +1,59 @@
+# Dùng cho môi trường thật, đứng sau Caddy (Caddy lo HTTPS). ${AUTH_DOMAIN} được nginx thay vào lúc khởi động.
+limit_req_zone $binary_remote_addr zone=dangky:10m rate=3r/m;
+limit_req_zone $binary_remote_addr zone=api:10m rate=30r/s;
+limit_req_status 429;
+
+server {
+  listen 80;
+  server_tokens off;
+  client_max_body_size 3m;
+
+  # Lấy IP thật của khách từ X-Forwarded-For do Caddy gửi (Caddy nằm trong mạng Docker nội bộ)
+  set_real_ip_from 10.0.0.0/8;
+  set_real_ip_from 172.16.0.0/12;
+  set_real_ip_from 192.168.0.0/16;
+  real_ip_header X-Forwarded-For;
+
+  add_header X-Content-Type-Options "nosniff" always;
+  add_header X-Frame-Options "DENY" always;
+  add_header Referrer-Policy "no-referrer" always;
+  add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;
+  add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://${AUTH_DOMAIN}; form-action 'self' https://${AUTH_DOMAIN}; frame-ancestors 'none'; base-uri 'self'" always;
+
+  root /usr/share/nginx/html;
+
+  # Đăng ký trung tâm công khai: tối đa 3 lần/phút/IP (chống tạo hàng loạt tài khoản)
+  location = /api/public/tenants {
+    limit_req zone=dangky burst=2 nodelay;
+    proxy_pass http://backend:8080;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-Proto https;
+    proxy_set_header X-Forwarded-For $remote_addr;
+  }
+
+  location /api/ {
+    limit_req zone=api burst=60 nodelay;
+    proxy_pass http://backend:8080;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-Proto https;
+    proxy_set_header X-Forwarded-For $remote_addr;
+  }
+
+  # Không công khai /actuator: kiểm tra sức khoẻ làm nội bộ qua Docker
+  location /actuator/ { return 404; }
+
+  location /assets/ {
+    expires 1y;
+    add_header Cache-Control "public, immutable";
+    add_header X-Content-Type-Options "nosniff" always;
+  }
+
+  location / {
+    add_header Cache-Control "no-cache";
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-Frame-Options "DENY" always;
+    add_header Referrer-Policy "no-referrer" always;
+    add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://${AUTH_DOMAIN}; form-action 'self' https://${AUTH_DOMAIN}; frame-ancestors 'none'; base-uri 'self'" always;
+    try_files $uri /index.html;
+  }
+}

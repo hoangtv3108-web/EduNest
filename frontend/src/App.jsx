@@ -3,6 +3,7 @@ import ProtectedRoute from './auth/ProtectedRoute'
 import DashboardPage from './pages/DashboardPage'
 import LoginPage from './pages/LoginPage'
 import RegisterPage from './pages/RegisterPage'
+import CallbackPage from './pages/CallbackPage'
 
 export default function App() {
   return (
@@ -11,6 +12,7 @@ export default function App() {
       <Route path="/register" element={<RegisterPage />} />
       <Route path="/app" element={<ProtectedRoute><DashboardPage /></ProtectedRoute>} />
       <Route path="*" element={<Navigate to="/app" replace />} />
+      <Route path="/auth/callback" element={<CallbackPage />} />
     </Routes>
   )
 }

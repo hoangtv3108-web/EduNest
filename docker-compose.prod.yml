@@ -45,7 +45,8 @@ services:
       SMTP_PASSWORD: ${SMTP_PASSWORD:?Thiếu SMTP_PASSWORD trong .env}
       SMTP_FROM: ${SMTP_FROM:?Thiếu SMTP_FROM trong .env}
     volumes:
-      - ./infra/keycloak-prod/edunest-realm.prod.json:/opt/keycloak/data/import/edunest-realm.json:ro    ports:
+      - ./infra/keycloak-prod/edunest-realm.prod.json:/opt/keycloak/data/import/edunest-realm.json:ro
+    ports:
       - "127.0.0.1:8081:8080"
     depends_on:
       db:

@@ -1,11 +1,17 @@
 import { CLIENT_ID, KEYCLOAK_URL, REALM } from '../config'
+import { challengeFor, randomString } from './pkce'
 
 const STORAGE_KEY = 'edunest.tokens'
+const PKCE_KEY = 'edunest.pkce'
+const FLASH_KEY = 'edunest.flash'
 const BASE = `${KEYCLOAK_URL}/realms/${REALM}/protocol/openid-connect`
 const listeners = new Set()
 
 let tokens = readStorage()
 let refreshing = null
+/** Tách việc chuyển trang ra để kiểm thử được. */
+export const dieuHuong = { di: (url) => window.location.assign(url) }
+const callbackRuns = new Map() // chống chạy 2 lần (StrictMode) vì authorization code chỉ dùng được một lần
 
 export class AuthError extends Error {
     constructor(code, message) {
@@ -38,6 +44,19 @@ export function subscribe(fn) {
     return () => listeners.delete(fn)
 }
 
+/** Thông báo một lần hiển thị ở trang đăng nhập (ví dụ "phiên đã hết hạn"). */
+export function consumeFlash() {
+    const msg = sessionStorage.getItem(FLASH_KEY)
+    if (msg) sessionStorage.removeItem(FLASH_KEY)
+    return msg
+}
+
+/** Phiên không còn dùng được (token bị thu hồi/hết hạn): xoá token, nhờ ProtectedRoute đưa về /login. */
+export function expireSession(message = 'Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.') {
+    sessionStorage.setItem(FLASH_KEY, message)
+    setTokens(null)
+}
+
 async function requestToken(params) {
     let res
     try {
@@ -52,7 +71,7 @@ async function requestToken(params) {
     const data = await res.json().catch(() => ({}))
     if (!res.ok) {
         if (data.error === 'invalid_grant') {
-            throw new AuthError('invalid_credentials', 'Email hoặc mật khẩu không đúng')
+            throw new AuthError('invalid_grant', 'Phiên đăng nhập không còn hiệu lực, vui lòng đăng nhập lại')
         }
         throw new AuthError('server', 'Không đăng nhập được, vui lòng thử lại sau')
     }
@@ -65,29 +84,70 @@ async function requestToken(params) {
     }
 }
 
-export async function loginWithPassword(email, password) {
-    setTokens(
-        await requestToken({
-            grant_type: 'password',
-            username: email.trim().toLowerCase(),
-            password,
-        }),
-    )
+const redirectUri = () => `${window.location.origin}/auth/callback`
+
+/**
+ * Chuyển sang trang đăng nhập của Keycloak (Authorization Code + PKCE S256).
+ * Mật khẩu chỉ được nhập trên trang của Keycloak, không đi qua mã nguồn của ứng dụng này.
+ */
+export async function startLogin({ returnTo = '/app', loginHint } = {}) {
+    const state = randomString(16)
+    const verifier = randomString(48)
+    sessionStorage.setItem(PKCE_KEY, JSON.stringify({ state, verifier, returnTo }))
+    const params = new URLSearchParams({
+        client_id: CLIENT_ID,
+        redirect_uri: redirectUri(),
+        response_type: 'code',
+        scope: 'openid',
+        state,
+        code_challenge: await challengeFor(verifier),
+        code_challenge_method: 'S256',
+    })
+    if (loginHint) params.set('login_hint', loginHint)
+    dieuHuong.di(`${BASE}/auth?${params}`)
 }
 
-export async function logout() {
-    const refreshToken = tokens?.refreshToken
-    setTokens(null)
-    if (!refreshToken) return
-    try {
-        await fetch(`${BASE}/logout`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-            body: new URLSearchParams({ client_id: CLIENT_ID, refresh_token: refreshToken }),
-        })
-    } catch {
-        // Không gọi được Keycloak thì phiên phía trình duyệt vẫn đã bị xoá.
+/** Xử lý địa chỉ quay về từ Keycloak (?code=...&state=...). Trả về đường dẫn cần chuyển tới. */
+export function completeLogin(search) {
+    if (!callbackRuns.has(search)) callbackRuns.set(search, doCompleteLogin(search))
+    return callbackRuns.get(search)
+}
+
+async function doCompleteLogin(search) {
+    const q = new URLSearchParams(search)
+    if (q.get('error')) {
+        throw new AuthError('denied', 'Đăng nhập không thành công, vui lòng thử lại')
     }
+    let saved = null
+    try {
+        saved = JSON.parse(sessionStorage.getItem(PKCE_KEY))
+    } catch {
+        saved = null
+    }
+    const code = q.get('code')
+    if (!saved || !code || q.get('state') !== saved.state) {
+        throw new AuthError('state', 'Yêu cầu đăng nhập không hợp lệ hoặc đã hết hạn, vui lòng thử lại')
+    }
+    sessionStorage.removeItem(PKCE_KEY)
+    setTokens(
+        await requestToken({
+            grant_type: 'authorization_code',
+            code,
+            redirect_uri: redirectUri(),
+            code_verifier: saved.verifier,
+        }),
+    )
+    return saved.returnTo || '/app'
+}
+
+/** Xoá phiên cục bộ rồi đăng xuất phiên SSO trên Keycloak, quay lại trang /login. */
+export function logout() {
+    setTokens(null)
+    const params = new URLSearchParams({
+        client_id: CLIENT_ID,
+        post_logout_redirect_uri: `${window.location.origin}/login`,
+    })
+    dieuHuong.di(`${BASE}/logout?${params}`)
 }
 
 /** Trả access token còn hạn; tự làm mới nếu sắp hết hạn; trả null nếu phải đăng nhập lại. */
@@ -95,7 +155,7 @@ export async function getAccessToken() {
     if (!tokens) return null
     if (tokens.accessExp - Date.now() > 30_000) return tokens.accessToken
     if (tokens.refreshExp - Date.now() < 5_000) {
-        setTokens(null)
+        expireSession()
         return null
     }
     refreshing ??= requestToken({ grant_type: 'refresh_token', refresh_token: tokens.refreshToken })
@@ -104,7 +164,7 @@ export async function getAccessToken() {
             return next.accessToken
         })
         .catch(() => {
-            setTokens(null)
+            expireSession()
             return null
         })
         .finally(() => {

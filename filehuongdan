@@ -1,0 +1,563 @@
+# EduNest
+
+**Nền tảng SaaS quản lý học viên và học phí cho trung tâm nhỏ, dựa trên mô hình cách ly dữ liệu đa thuê bao (multi-tenant).**
+
+*Building EduNest: A Multi-tenant SaaS for Student and Tuition Management in Small Learning Centers Based on Tenant Data Isolation*
+
+| | |
+|---|---|
+| Đồ án | Đồ án chuyên ngành (CMP436), Khoa CNTT, Trường ĐH Công nghệ TP.HCM |
+| Sinh viên | Trần Việt Hoàng, MSSV 2380600746, lớp 23DTHC7 |
+| GVHD | TS. Nguyễn Quang Trung |
+| Mã đề tài | PM-07 (Đường 2, ngân hàng đề tài), gói khóa học B (AWS + Cisco) |
+| Repo | https://github.com/hoangtv3108-web/DoAnChuyeNganh.git |
+| **Mốc hiện tại** | **Tuần 8 (thứ Sáu 04/12/2026), CP8: triển khai thử, pilot với người dùng thật, bảng trước–sau, bảng chi phí, sổ tay sự cố** |
+| Mục tiêu giai đoạn này | **Hạ tầng và vận hành** |
+
+> **Cách dùng tài liệu này.** Đây là tài liệu bàn giao giữa các phiên làm việc. Ai (hoặc phiên Claude nào) mở dự án cũng đọc theo thứ tự: [3. Vị trí hiện tại](#3-vị-trí-hiện-tại-tuần-8--cp8) → [4. Trạng thái kỹ thuật](#4-trạng-thái-kỹ-thuật) → [14. Việc tiếp theo](#14-việc-cần-làm-tiếp) → [15. Quy trình làm việc giữa các phiên](#15-quy-trình-làm-việc-giữa-các-phiên).
+>
+> Nguyên tắc ghi chép: mục nào **có bằng chứng** thì ghi rõ bằng chứng; mục nào **chưa kiểm chứng** thì ghi là chưa kiểm chứng. Không điền số liệu khi chưa đo.
+>
+> Cập nhật lần cuối: 04/12/2026.
+
+---
+
+## Mục lục
+
+1. [Đề tài trong một trang](#1-đề-tài-trong-một-trang)
+2. [Phạm vi MVP và tiến độ](#2-phạm-vi-mvp-và-tiến-độ)
+3. [Vị trí hiện tại: Tuần 8, CP8](#3-vị-trí-hiện-tại-tuần-8--cp8)
+4. [Trạng thái kỹ thuật](#4-trạng-thái-kỹ-thuật)
+5. [Kiến trúc và quyết định thiết kế (ADR)](#5-kiến-trúc-và-quyết-định-thiết-kế-adr)
+6. [Cấu trúc thư mục](#6-cấu-trúc-thư-mục)
+7. [Chạy bản dev trên máy](#7-chạy-bản-dev-trên-máy)
+8. [Kiểm thử, test case và yêu cầu phi chức năng](#8-kiểm-thử-test-case-và-yêu-cầu-phi-chức-năng)
+9. [CI (GitHub Actions)](#9-ci-github-actions)
+10. [Hạ tầng và triển khai thật](#10-hạ-tầng-và-triển-khai-thật)
+11. [Vận hành và sổ tay sự cố (bản nháp)](#11-vận-hành-và-sổ-tay-sự-cố-bản-nháp)
+12. [Bảo mật: biện pháp cho CP7](#12-bảo-mật-biện-pháp-cho-cp7)
+13. [Chi phí (Bảng 3.4)](#13-chi-phí-bảng-34)
+14. [Việc cần làm tiếp](#14-việc-cần-làm-tiếp)
+15. [Quy trình làm việc giữa các phiên](#15-quy-trình-làm-việc-giữa-các-phiên)
+16. [Giao diện mới (đang làm dở)](#16-giao-diện-mới-đang-làm-dở)
+17. [Lịch sử công việc](#17-lịch-sử-công-việc)
+18. [Sự cố đã gặp và cách xử lý](#18-sự-cố-đã-gặp-và-cách-xử-lý)
+19. [Quy ước](#19-quy-ước)
+
+---
+
+## 1. Đề tài trong một trang
+
+**Vấn đề.** Quản lý, giáo viên và phụ huynh ở các trung tâm ngoại ngữ, tin học, năng khiếu quy mô nhỏ đang quản lý bằng Excel và Zalo. Điểm danh và nhắc học phí làm bằng tay nên sai sót, trễ hạn; cuối tháng mất hàng giờ tổng hợp. Khi nhiều trung tâm cùng thuê một nền tảng, câu hỏi cốt lõi là: **dữ liệu của trung tâm này có bị lộ sang trung tâm khác không?**
+
+**Câu hỏi nghiên cứu và giả thuyết**
+
+| | Nội dung |
+|---|---|
+| **CH1** | Cách ly dữ liệu bằng Row-Level Security (RLS) ở tầng CSDL có chặn được mọi truy cập chéo giữa các trung tâm trong bộ kiểm thử tấn công, kể cả khi tầng ứng dụng lỗi lọc, so với chỉ lọc ở tầng ứng dụng không? |
+| **H1** | Với RLS, 100% kịch bản truy cập chéo bị chặn; khi chỉ lọc ở tầng ứng dụng và cố tình gây lỗi lọc thì có kịch bản lọt. |
+| **CH2** | Nhắc học phí tự động có tăng tỉ lệ đóng đúng hạn và giảm thời gian tổng hợp cuối tháng tại trung tâm pilot không? |
+| **H2** | Tỉ lệ đóng đúng hạn tăng ≥15 điểm %; thời gian điểm danh và tổng hợp cuối tháng giảm ≥50%. |
+
+**Ba chỉ số đo (Bảng 1.2 và 3.3 của đề cương)**
+
+| Chỉ số | Cách đo | Trước | Mục tiêu | Sau |
+|---|---|---|---|---|
+| 1. Tỉ lệ đóng học phí đúng hạn (%) | Số học viên đóng trước hạn ÷ tổng số phải đóng, theo kỳ | Đo W1–W2 từ sổ học kỳ trước | Tăng ≥15 điểm % | Đo W8 (hạn 04/12) |
+| 2. Thời gian điểm danh và tổng hợp cuối tháng (phút) | Bấm giờ người phụ trách | Bấm giờ W1–W2 | Giảm ≥50% | Đo W8 (hạn 04/12) |
+| CH1. Số kịch bản truy cập chéo lọt qua | Chạy ≥20 kịch bản trong CI, hai cấu hình: chỉ lọc ở ứng dụng (có gây lỗi lọc) và RLS | Đo W4–W5 | 0 kịch bản lọt với RLS | Đo W4–W5 |
+
+> **Chưa có số liệu nào của ba chỉ số này trong tài liệu này.** Các ô "Trước" và "Sau" phải lấy từ thư mục `evidence/` (bằng chứng ẩn danh) và xác nhận của chủ pilot. Xem [mục 14](#14-việc-cần-làm-tiếp).
+
+**Đơn vị pilot (theo đề cương, tháng 10):** Trung tâm Anh ngữ Pháp Anh và trung tâm Ms. Thủy Tiên (chọn 1 pilot chính, 1 dự phòng). Khi viết đề cương tình trạng là "đã liên hệ, chờ phản hồi". **Tình trạng hiện tại chưa được ghi lại trong cuộc trao đổi nào, cần cập nhật ở đây.**
+
+**Công nghệ:** Spring Boot, PostgreSQL (RLS), Keycloak (OIDC), React (web responsive), job scheduler, Docker, CI; dự kiến triển khai AWS, Terraform tùy chọn; nhắc nợ qua Zalo ZNS hoặc email. Không có AI.
+
+---
+
+## 2. Phạm vi MVP và tiến độ
+
+Đối chiếu Bảng 1.1 của đề cương với những gì đã có bằng chứng trong cuộc trao đổi.
+
+| Mức | Nội dung theo đề cương | Hạn | Trạng thái | Căn cứ |
+|---|---|---|---|---|
+| **Must #1** | Đăng ký trung tâm, Keycloak một Realm, RLS, bộ kiểm thử truy cập chéo trong CI | W4 | Đã có và chạy | Backend 30 test đạt (có test cách ly và phân quyền), CI xanh, đăng ký thật trên bản dev. **Chưa đối chiếu** đã đủ bộ ≥20 kịch bản truy cập chéo chưa |
+| **Must #2** | Lịch lớp, điểm danh, tính học phí, nhập Excel | W5 | Backend có; giao diện cũ (`/legacy`) dùng được | Backend có các API này; giao diện mới chưa nối |
+| **Must #3** | Nhắc học phí tự động (email/Zalo ZNS, không gửi trùng), nhật ký kiểm toán, báo cáo cuối tháng | W6 | Backend có; **gửi thật chưa kiểm chứng** | Chưa có SMTP/Zalo thật, phần nhắc nợ đang chạy giả lập |
+| **Should** | Cổng phụ huynh, web responsive | W7 | Chưa | Role `PARENT` hiện bị từ chối ở mọi API; cần thêm API backend |
+| **Could** | Bảng giá gói; Terraform | | Chưa | |
+| Không làm | App mobile, thanh toán online thật, AI | | | |
+
+---
+
+## 3. Vị trí hiện tại: Tuần 8, CP8
+
+**CP8 yêu cầu (Phụ lục B):** triển khai thử, pilot với người dùng thật, bảng trước–sau có xác nhận của chủ pilot, bảng chi phí 100 / 1.000 / 10.000 người dùng, sổ tay sự cố 1 trang, bảng tự tính % hoàn thành.
+
+| Hạng mục CP8 | Tình trạng | Việc cần làm |
+|---|---|---|
+| Triển khai thử | **Chưa.** Cấu hình prod đã xong và CI kiểm được cú pháp, nhưng chưa chạy trên máy chủ nào | Chọn nơi chạy (AWS hoặc VPS), có hai tên miền và SMTP, dựng staging ([mục 10](#10-hạ-tầng-và-triển-khai-thật)) |
+| Pilot với người dùng thật | **Chưa xác nhận** | Cập nhật tình trạng chủ pilot; cần hệ thống chạy được trước khi đo "sau" |
+| Bảng trước–sau (Bảng 3.3) | **Chưa có số** | Lấy "trước" từ `evidence/`; "sau" cần dữ liệu thật từ pilot |
+| Bảng chi phí (Bảng 3.4) | **Chưa có số** | Làm theo [mục 13](#13-chi-phí-bảng-34); không điền khi chưa có báo giá |
+| Sổ tay sự cố 1 trang | **Có bản nháp** ở [mục 11](#11-vận-hành-và-sổ-tay-sự-cố-bản-nháp), chưa diễn tập | Diễn tập trên staging rồi chốt |
+| Bảng tự tính % hoàn thành | **Chưa** | Tính dựa trên bảng ở [mục 2](#2-phạm-vi-mvp-và-tiến-độ) sau khi cập nhật bằng chứng |
+
+**Tóm tắt thẳng:** phần mã nguồn, kiểm thử và cấu hình đã đi trước; điểm nghẽn của CP8 là **chưa có môi trường chạy thật nên chưa có người dùng thật và chưa có số "sau"**. Việc đầu tiên là dựng staging.
+
+---
+
+## 4. Trạng thái kỹ thuật
+
+### Đã kiểm chứng (có bằng chứng)
+
+| Hạng mục | Bằng chứng |
+|---|---|
+| Test backend | `mvn test`: 30 test, 0 lỗi, BUILD SUCCESS, chạy trên PostgreSQL thật (gồm cách ly dữ liệu và phân quyền) |
+| Test frontend (đăng nhập, http, useBusy, callback) | 5 file, 19 test đạt trên máy dự án |
+| Bản dev bằng Docker | 4 container chạy: db (healthy), keycloak, backend, frontend |
+| Đăng ký trung tâm, đăng nhập Authorization Code + PKCE, vào Dashboard | Đã thử thật trên bản dev |
+| CI | 4 job xanh: backend, frontend, prod-config, compose-smoke |
+| Secret trong Git | `.env`, `certs/`, `*.key` không bị theo dõi và chưa từng nằm trong lịch sử Git |
+| File `.sh` | Quyền `100755`, xuống dòng LF |
+| Cấu hình prod (chỉ ở mức cú pháp/logic) | CI kiểm: realm prod không bật direct grant, secret lấy từ biến; compose prod từ chối khi thiếu biến; chỉ mở cổng 80/443 (và 8081 trên 127.0.0.1); build được image prod |
+
+### Chưa kiểm chứng
+
+| Hạng mục | Lý do |
+|---|---|
+| Keycloak chế độ `start` với realm prod | Chỉ thử được trên máy chủ thật |
+| Caddy cấp HTTPS Let's Encrypt, route hai tên miền | Cần tên miền và cổng 80/443 công khai |
+| Gửi email, Zalo ZNS thật | Chưa có SMTP/Zalo thật |
+| Sao lưu và khôi phục | Chưa chạy trên máy chủ thật |
+| Hiệu năng RLS (p95 ≤ 500 ms, dữ liệu mô phỏng 100 trung tâm) | Chưa đo |
+| Bộ ≥20 kịch bản truy cập chéo | Chưa đối chiếu số lượng thực tế trong repo |
+| Giao diện mới | Chưa được xác nhận mở trên trình duyệt |
+
+---
+
+## 5. Kiến trúc và quyết định thiết kế (ADR)
+
+```
+Trình duyệt ──HTTPS──► Caddy ─┬─► frontend (nginx, file tĩnh React) ──/api/──► backend (Spring Boot)
+                              └─► keycloak (auth.<tên miền>)
+
+backend ──► PostgreSQL (RLS, role edunest_app NOBYPASSRLS)
+backend ──► Keycloak admin API (tạo user khi đăng ký trung tâm)
+backend ──► SMTP / Zalo ZNS (job nhắc nợ 8h hằng ngày)
+```
+
+| ADR (đề cương) | Quyết định | Hiện thực trong code |
+|---|---|---|
+| **ADR-1** Mô hình cách ly | Bảng chung + `tenant_id` + RLS | Mọi bảng có `tenant_id`, RLS `FORCE`; app dùng `edunest_app` (NOBYPASSRLS), Flyway dùng `edunest_owner`; `TenantAwareTransactionManager` gọi `set_config('app.tenant_id', ..., true)` (phạm vi transaction, tránh rò sang phiên khác qua connection pool) |
+| **ADR-2** Danh tính | Một Realm chung, mã trung tâm trong token | `tenant_id` lấy từ JWT đã ký, không lấy từ request; giao diện chỉ hiển thị, không cho sửa |
+| **ADR-3** Nhắc học phí | Job lập lịch có khóa chống gửi trùng (hóa đơn – kỳ – kênh) | `NhacNoScheduler` 8h hằng ngày, ràng buộc UNIQUE; nếu chạy nhiều instance nên thêm ShedLock |
+| Nhật ký kiểm toán | Ghi ai sửa gì, lúc nào, giá trị cũ–mới | Bảng audit đã `REVOKE UPDATE/DELETE` |
+| Phân quyền | Quyền tối thiểu | `SecurityConfig` mặc định `denyAll`; `CENTER_ADMIN` hầu hết API; `TEACHER` chỉ xem lớp, học viên, điểm danh; `PARENT` chưa có API; có `AccessControlTest` |
+
+**Vai trò:** `CENTER_ADMIN` (quản trị trung tâm), `TEACHER` (giáo viên), `PARENT` (phụ huynh).
+
+**Ý tưởng từ nhật ký AI (Phụ lục A) chưa làm, có thể đưa vào Hướng phát triển:** read replica cho báo cáo nặng, giới hạn tài nguyên theo tenant (`statement_timeout` bằng `SET LOCAL`), soft delete, PITR/WAL archiving, khôi phục theo từng tenant (restore sang instance tạm rồi `COPY ... WHERE tenant_id = X`), mô hình lai Pool + Silo.
+
+---
+
+## 6. Cấu trúc thư mục
+
+Đây là cấu trúc đã thấy trong cuộc trao đổi. Đề cương (mục 3.2) còn dự kiến `tests/isolation`, `docs` (C4, ADR) và `evidence`; **hãy đối chiếu với repo thực tế**, thư mục nào chưa có thì tạo.
+
+```
+EduNest/
+├── backend/                          Spring Boot (Dockerfile có thử lại khi Maven Central trả 429)
+│   └── src/main/resources/application-prod.yml   Profile prod: không có giá trị mặc định cho secret
+├── frontend/
+│   ├── Dockerfile                    build-arg VITE_KEYCLOAK_URL; NGINX_MODE=dev|prod
+│   ├── nginx.conf                    Bản dev (HTTPS tự ký cổng 3443)
+│   ├── nginx.prod.conf.template      Bản prod (CSP, rate limit, sau Caddy)
+│   ├── .env.development              VITE_USE_MOCK=true
+│   ├── public/mau-hoc-vien.xlsx      File Excel mẫu nhập học viên
+│   └── src/                          auth/, api/, hooks/, pages/ (cũ), features/ (mới), components/, mock/, services/, styles/, test/
+├── db/
+│   ├── init/01_roles.sql             Role bản DEV (mật khẩu cố định, chỉ dùng dev)
+│   └── init-prod/01_roles.sh         Role bản PROD (mật khẩu từ biến môi trường)
+├── infra/
+│   ├── keycloak/edunest-realm.json              Realm DEV (chỉ localhost)
+│   ├── keycloak-prod/edunest-realm.prod.json    Realm PROD (${APP_URL}, ${SMTP_*}...)
+│   ├── caddy/Caddyfile
+│   └── backup/backup.sh              pg_dump -Fc hằng ngày cho edunest và keycloak, giữ 14 ngày
+├── evidence/README.md                Bảng đo lường trước–sau (cột "Sau" vẫn trống)
+├── docker-compose.yml                DEV
+├── docker-compose.prod.yml           PROD (độc lập, không gộp với bản dev)
+├── .env.example                      Mẫu biến môi trường PROD
+├── .gitattributes                    *.sh và Caddyfile luôn LF
+└── .github/workflows/ci.yml
+```
+
+> **Cảnh báo:** realm prod **phải** ở `infra/keycloak-prod/`. Bản dev gắn cả `infra/keycloak/` vào Keycloak và nhập mọi file `.json`; để file prod ở đó sẽ gây lỗi `A redirect URI is not a valid URI`.
+
+---
+
+## 7. Chạy bản dev trên máy
+
+Yêu cầu: Docker Desktop, Node 20; Java 21 + Maven nếu chạy `mvn test` trực tiếp. Terminal là **Windows PowerShell bản cũ**: không dùng `&&`, gõ `curl.exe`.
+
+```powershell
+cd C:\Users\VietHoang\EduNest
+docker compose up -d --build
+docker compose ps
+```
+
+Chờ 1–2 phút rồi kiểm tra:
+
+```powershell
+curl.exe -s -o NUL -w "%{http_code}" http://localhost:8081/realms/edunest   # phải ra 200
+curl.exe -s http://localhost:8080/api/hello
+```
+
+1. Mở `https://localhost:3443/register` (chấp nhận cảnh báo chứng chỉ tự ký) và **đăng ký trung tâm trước**. Trang Keycloak chỉ để đăng nhập; tài khoản chỉ được tạo qua trang đăng ký của ứng dụng vì lúc đó hệ thống tạo trung tâm và tài khoản quản trị cùng lúc.
+2. Đăng ký xong sẽ tự chuyển sang Keycloak với email điền sẵn, nhập mật khẩu để vào `/legacy`.
+
+Reset dữ liệu dev: `docker compose down -v` (xóa volume, phải đăng ký lại).
+
+Chạy riêng frontend với dữ liệu mẫu (chỉ ở `npm run dev`, không cần đăng nhập): `cd frontend`, `npm install`, `npm run dev`, mở `http://localhost:5173/app`.
+
+---
+
+## 8. Kiểm thử, test case và yêu cầu phi chức năng
+
+### Lệnh chạy
+
+| Phạm vi | Lệnh | Kết quả đã xác nhận |
+|---|---|---|
+| Frontend (phần đăng nhập) | `cd frontend; npm test` | 5 file, 19 test |
+| Frontend (cả giao diện mới GĐ1) | `npm run typecheck; npm test` | 11 file, 64 test (Claude chạy trong môi trường của mình, **bạn chưa xác nhận**) |
+| Backend | xem dưới | 30 test |
+
+Test backend cần database trống (test ghi dữ liệu thật):
+
+```powershell
+docker compose down -v
+docker compose up -d db
+Start-Sleep -Seconds 15
+cd backend
+$env:DB_URL="jdbc:postgresql://localhost:5432/edunest"
+$env:DB_USER="edunest_app"; $env:DB_PASSWORD="edunest_app"
+$env:FLYWAY_USER="edunest_owner"; $env:FLYWAY_PASSWORD="edunest_owner"
+$env:KEYCLOAK_ISSUER_URI="http://localhost:8081/realms/edunest"
+mvn -B test
+```
+
+### Đối chiếu Bảng 3.1 (test case) của đề cương
+
+Backend có test cách ly và phân quyền nằm trong 30 test, nhưng **chưa ánh xạ từng test sang TC01–TC06**. Việc cần làm: mở thư mục test, gắn mã TC vào tên test hoặc ghi chú, rồi điền cột "Đạt".
+
+| Mã | User story | Kiểm tra | Đối chiếu |
+|---|---|---|---|
+| TC01 | US2 | Bỏ lọc `tenant_id` ở tầng ứng dụng, RLS vẫn chặn | Cần xác nhận |
+| TC02 | US2 | Sửa mã trung tâm trong request, bị từ chối hoặc bỏ qua | Cần xác nhận |
+| TC03 | US1 | Đăng ký trung tâm mới, không thấy dữ liệu tenant khác | Đã thử tay trên dev; cần xác nhận test tự động |
+| TC04 | US6 | Chạy job nhắc nợ hai lần chỉ ghi nhận một tin | Cần xác nhận (cơ chế UNIQUE có sẵn) |
+| TC05 | US8 | Sửa học phí có bản ghi kiểm toán | Cần xác nhận |
+| TC06 | US5 | Hai người sửa đồng thời, một bên nhận lỗi xung đột | **Chưa chắc backend có**, cần kiểm tra trước |
+
+### Đối chiếu Bảng 3.2 (NFR)
+
+| NFR | Mục tiêu | Kết quả đo |
+|---|---|---|
+| Cách ly dữ liệu | 0 kịch bản lọt trên ≥20 kịch bản (RLS) | Chưa có số |
+| Hiệu năng khi bật RLS | p95 ≤ 500 ms, API danh sách học viên, dữ liệu mô phỏng 100 trung tâm | Chưa đo |
+| Nhắc nợ không gửi trùng | 0 tin trùng khi chạy lại 2 lần | Chưa có số (TC04) |
+| Nhật ký kiểm toán | 100% thao tác sửa/xóa học phí có bản ghi | Chưa có số (TC05) |
+| Điểm danh một lớp | ≤2 phút, bấm giờ ≥3 người dùng thật | Chưa đo (cần pilot) |
+
+---
+
+## 9. CI (GitHub Actions)
+
+`.github/workflows/ci.yml`, chạy mỗi lần push, 4 job (đã xanh):
+
+| Job | Làm gì |
+|---|---|
+| `backend` | Dựng Postgres, tạo role, `mvn test` |
+| `frontend` | `npm ci`, `npm test`, `npm run build` |
+| `prod-config` | Kiểm cú pháp script; realm prod (không direct grant, redirect/secret từ biến); compose prod phải từ chối khi thiếu biến; chỉ mở cổng cần thiết; build image prod |
+| `compose-smoke` | Dựng bản dev, kiểm backend và HTTPS |
+
+- `compose-smoke` từng đỏ do Maven Central trả **429**; đã thêm cơ chế thử lại trong `backend/Dockerfile`. Nếu tái diễn: **Re-run failed jobs**.
+- 5 cảnh báo vàng (Node 20, `setup-java@v4`) không chặn. Đổi `setup-java` sang `@v5` khi rảnh rồi xem CI còn xanh.
+- Khi dán lại khối YAML cho `docker-compose.prod.yml`, kiểm tra không bị gộp dòng (từng gây lỗi `missing a mount target`).
+- CI hiện **chưa có** job riêng chạy bộ kiểm thử cách ly ở hai cấu hình (chỉ-ứng-dụng và RLS) như Bảng 1.2 yêu cầu. Nếu bộ ≥20 kịch bản đã nằm trong `mvn test` thì ghi chú lại; nếu chưa, đây là việc cho CH1.
+
+---
+
+## 10. Hạ tầng và triển khai thật
+
+**Chưa deploy.** Đề cương dự kiến chạy trên **AWS**; cấu hình hiện tại là Docker Compose chạy được trên bất kỳ máy chủ Linux nào (một EC2 là đủ cho pilot). Chưa chọn nơi chạy cụ thể trong cuộc trao đổi.
+
+### Cần chuẩn bị
+
+- Máy chủ Linux (Ubuntu 22.04/24.04), Docker Compose v2, nên từ 4 GB RAM (**ước lượng**, cần theo dõi thực tế).
+- Hai tên miền (bản ghi A) cùng trỏ một IP: `APP_DOMAIN` và `AUTH_DOMAIN`.
+- Mở cổng 80 và 443 (Let's Encrypt cần 80). **Không** mở 5432, 8080, 8081.
+- SMTP thật; nơi lưu bản sao lưu ngoài máy chủ (ví dụ S3).
+- Tùy chọn: Zalo ZNS.
+
+### Trình tự lần đầu (staging trước, chưa mở cho người dùng thật)
+
+```bash
+git clone https://github.com/hoangtv3108-web/DoAnChuyeNganh.git && cd DoAnChuyeNganh
+cp .env.example .env     # điền giá trị THẬT; sinh mật khẩu mới: openssl rand -base64 24 | tr -d '/+='
+docker compose -f docker-compose.prod.yml --env-file .env config > /dev/null   # kiểm tra đủ biến
+docker compose -f docker-compose.prod.yml --env-file .env up -d --build
+docker compose -f docker-compose.prod.yml ps
+docker compose -f docker-compose.prod.yml logs --tail 100 keycloak backend
+```
+
+Sau đó thử tuần tự: đăng ký trung tâm → đăng nhập → Quên mật khẩu (email thật đến) → `POST /api/nhac-no/chay-thu` → kiểm tra `./backups` có file → thử khôi phục một lần.
+
+### Điểm dễ lỗi lần đầu (chưa kiểm chứng)
+
+1. Keycloak thay `${APP_URL}`, `${SMTP_*}` trong file realm khi nhập lần đầu.
+2. `KC_PROXY=edge` và `KC_HOSTNAME_ADMIN_URL` (quản trị qua SSH tunnel `localhost:8081`).
+3. Realm chỉ nhập một lần khi CSDL trống (log dev cho thấy chiến lược `IGNORE_EXISTING`). Nếu nhập lỗi ở staging: xóa volume `pgdata` rồi chạy lại. **Không làm vậy khi đã có dữ liệu thật.**
+
+### Biến môi trường (`.env.example`)
+
+`APP_DOMAIN`, `AUTH_DOMAIN`, `ACME_EMAIL`; `POSTGRES_ADMIN_PASSWORD`, `DB_PASSWORD`, `FLYWAY_PASSWORD`, `KEYCLOAK_DB_PASSWORD`; `KEYCLOAK_ADMIN_PASSWORD`, `KEYCLOAK_CLIENT_SECRET`; `SMTP_HOST/PORT/USER/PASSWORD/FROM`; tùy chọn `NHAC_NO_KENH_GUI`, `ZALO_ZNS_WEBHOOK_URL/ACCESS_TOKEN/TEMPLATE_ID`. Thiếu biến bắt buộc thì compose báo lỗi ngay.
+
+### Ghi chú thiết kế hạ tầng
+
+- Compose prod **độc lập**, không gộp với compose dev (compose gộp danh sách cổng chứ không thay thế, dễ vô tình mở 5432/8080/8081).
+- Chỉ Caddy mở cổng ra internet. Keycloak chỉ gắn `127.0.0.1:8081`.
+- Keycloak admin bị chặn công khai (Caddy trả 403 cho `/admin`, `/realms/master`, `/health`, `/metrics`). Quản trị bằng `ssh -L 8081:localhost:8081 user@server`.
+- Trình duyệt gọi thẳng endpoint token của Keycloak, nên Keycloak phải truy cập được qua HTTPS (`AUTH_DOMAIN`). `VITE_KEYCLOAK_URL` được "nướng" vào bundle lúc build; `KEYCLOAK_ISSUER_URI` của backend phải khớp domain công khai.
+- nginx prod: `/api/public/tenants` giới hạn 3 lần/phút/IP; `/api/` 30 request/giây; `/actuator/` trả 404; CSP chặt.
+
+---
+
+## 11. Vận hành và sổ tay sự cố (bản nháp)
+
+> **Đây là bản nháp suy ra từ cấu hình, chưa diễn tập trên máy chủ nào.** Mỗi bước nên chạy thử trên staging trước khi coi là sổ tay chính thức cho CP8. Lệnh dưới đây chạy trên máy chủ Linux, trong thư mục dự án.
+
+Đặt bí danh cho gọn: `alias dc='docker compose -f docker-compose.prod.yml --env-file .env'`
+
+### Kiểm tra nhanh khi có báo lỗi
+
+| Việc | Lệnh |
+|---|---|
+| Trạng thái các service | `dc ps` |
+| Log gần nhất | `dc logs --tail 100 backend` (hoặc `keycloak`, `caddy`, `db`, `frontend`) |
+| Theo dõi log trực tiếp | `dc logs -f backend` |
+| Tài nguyên máy chủ | `docker stats --no-stream`, `free -h`, `df -h` |
+| Ứng dụng có phản hồi | `curl -s -o /dev/null -w "%{http_code}" https://<APP_DOMAIN>/` |
+
+### Bảng sự cố thường gặp (dự đoán, cần xác nhận khi chạy thật)
+
+| Triệu chứng | Nghi ngờ | Hướng xử lý |
+|---|---|---|
+| Không vào được trang, trình duyệt báo chứng chỉ | Caddy chưa cấp được chứng chỉ | `dc logs caddy`; kiểm tra DNS hai tên miền trỏ đúng IP và cổng 80/443 mở |
+| Đăng nhập lỗi, đưa về trang lỗi Keycloak | Sai `redirectUris`/`APP_URL` trong realm đã nhập, hoặc `AUTH_DOMAIN` không khớp | Kiểm tra qua SSH tunnel vào admin console; sửa client `edunest-web` |
+| Đăng ký trung tâm trả 502 | Backend không lấy được token admin từ Keycloak | Kiểm tra `KEYCLOAK_CLIENT_SECRET` ở `.env` **khớp** secret của client `edunest-backend` trong Keycloak |
+| Backend không khởi động | Thiếu biến môi trường (profile prod không có mặc định), hoặc sai mật khẩu DB | `dc logs backend` |
+| Nhắc nợ không gửi | SMTP sai, hoặc `NHAC_NO_KENH_GUI` chưa đặt đúng | Gọi `POST /api/nhac-no/chay-thu`, xem nhật ký; kiểm tra biến `SMTP_*` |
+| Đĩa đầy | `backups/` hoặc log container | `df -h`; xóa bản sao lưu cũ ngoài 14 ngày; dọn log |
+
+### Sao lưu và khôi phục
+
+`backup.sh` chạy trong container `backup`, mỗi 24 giờ `pg_dump -Fc` hai CSDL (`edunest`, `keycloak`) vào `./backups/<db>-<thời điểm>.dump`, xóa file cũ hơn `BACKUP_KEEP_DAYS` (mặc định 14). Chạy bằng tài khoản quản trị Postgres nên không bị RLS chặn.
+
+Lưu ý bản sao lưu **nằm cùng máy chủ**; cần sao chép ra ngoài (S3 hoặc nơi khác) mới chống được mất máy.
+
+Thử khôi phục vào CSDL tạm (không đụng dữ liệu đang chạy), **chưa diễn tập**:
+
+```bash
+dc exec -T db psql -U edunest -d postgres -c "CREATE DATABASE edunest_verify;"
+cat backups/edunest-<thời điểm>.dump | dc exec -T db pg_restore -U edunest -d edunest_verify --no-owner --no-privileges
+dc exec -T db psql -U edunest -d edunest_verify -c "select count(*) from tenant;"
+dc exec -T db psql -U edunest -d postgres -c "DROP DATABASE edunest_verify;"
+```
+
+(`edunest` ở `-U` là `POSTGRES_ADMIN_USER` mặc định; đổi nếu bạn đặt khác.)
+
+### Thay đổi bí mật sau lần deploy đầu (suy ra từ cách cấu hình hoạt động)
+
+- **Mật khẩu role DB:** `db/init-prod/01_roles.sh` chỉ chạy khi volume còn trống. Đổi `DB_PASSWORD`, `FLYWAY_PASSWORD` hoặc `KEYCLOAK_DB_PASSWORD` trong `.env` sau đó **không tự đổi mật khẩu thật trong Postgres**; phải `ALTER ROLE ... PASSWORD ...` song song.
+- **`KEYCLOAK_CLIENT_SECRET`:** realm chỉ được nhập một lần, nên đổi `.env` không đổi secret trong Keycloak; phải đổi cả hai nơi.
+- **Realm:** muốn sửa cấu hình realm khi đã có dữ liệu thì sửa qua admin console, không xóa volume.
+
+### Nâng cấp phiên bản
+
+`git pull`, `dc up -d --build`. Flyway tự chạy migration khi backend khởi động. Nên sao lưu thủ công trước khi nâng cấp.
+
+---
+
+## 12. Bảo mật: biện pháp cho CP7
+
+CP7 yêu cầu ≥2 biện pháp bảo mật gắn với khóa AWS/Cisco. Các biện pháp **đã cấu hình** (kiểm cú pháp/logic bằng CI; **chưa kiểm trên máy chủ thật**):
+
+| Biện pháp | Chi tiết | Liên hệ khóa học |
+|---|---|---|
+| Phân đoạn mạng, giới hạn truy cập | Chỉ Caddy mở 80/443; DB và backend không publish cổng; Keycloak chỉ 127.0.0.1; admin Keycloak bị chặn công khai | Cisco Network Defense; AWS Security Foundations |
+| Quyền tối thiểu | `edunest_app` NOBYPASSRLS; Flyway dùng `edunest_owner` riêng; audit log bị REVOKE UPDATE/DELETE; `SecurityConfig` mặc định `denyAll` | AWS Security Foundations |
+| Chống lạm dụng đăng ký và API | Rate limit ở nginx (3 lần/phút/IP cho đăng ký) | Cisco Network Defense |
+| Bảo vệ phiên và đăng nhập | PKCE; tắt `directAccessGrantsEnabled`; Keycloak chống dò mật khẩu (5 lần sai, khóa tạm); chính sách mật khẩu `length(8) and notUsername`; phiên SSO có thời hạn | Cisco Endpoint Security |
+| Header bảo mật | CSP, HSTS, X-Frame-Options DENY, nosniff, Referrer-Policy, Permissions-Policy | OWASP |
+| Không lộ chi tiết kỹ thuật | Actuator không công khai; `show-details: never` | OWASP |
+
+**Điểm yếu đã biết:** token lưu ở `sessionStorage`; chưa có giám sát và log tập trung; sao lưu chưa ra ngoài máy chủ; chưa có CAPTCHA cho đăng ký công khai.
+
+---
+
+## 13. Chi phí (Bảng 3.4)
+
+Đề cương yêu cầu chi phí hằng tháng cho 100 / 1.000 / 10.000 người dùng, tính ở W8. **Chưa có con số nào được tính trong cuộc trao đổi; không nên điền số ước đoán.**
+
+Cách làm để có số thật:
+
+1. Dùng **AWS Pricing Calculator** với kiến trúc thực tế: máy chủ ứng dụng (backend + frontend + Keycloak + Caddy), PostgreSQL (RDS hoặc tự chạy trên EC2), lưu trữ sao lưu (S3), truyền dữ liệu.
+2. Dịch vụ bên thứ ba: bảng giá Zalo ZNS (theo tin nhắn) và nhà cung cấp SMTP.
+3. Dùng định luật Little (L = λW) để ước lượng số nhắc nợ đang chờ xử lý khi số trung tâm tăng ×10.
+4. Ghi rõ giả định (số trung tâm, số học viên mỗi trung tâm, số tin nhắn mỗi tháng).
+
+| Hạng mục | 100 người | 1.000 người | 10.000 người |
+|---|---|---|---|
+| Hạ tầng AWS | (tính bằng Calculator) | | |
+| Zalo ZNS / email | (theo bảng giá) | | |
+| Tổng | | | |
+
+---
+
+## 14. Việc cần làm tiếp
+
+Sắp theo ưu tiên cho CP8 (04/12) rồi CP9 (11/12) và CP10 (18/12).
+
+### Ngay (CP8)
+
+- [ ] Chọn nơi chạy (AWS hoặc VPS), thuê/dựng máy chủ, mua hoặc chuẩn bị **hai tên miền**, có **SMTP** thật.
+- [ ] Dựng **staging**, chạy trình tự ở [mục 10](#10-hạ-tầng-và-triển-khai-thật), ghi lại lỗi gặp phải.
+- [ ] Cập nhật **tình trạng chủ pilot** (đồng ý chưa, đơn vị nào, ngày, hình thức xác nhận) vào [mục 1](#1-đề-tài-trong-một-trang) và Phụ lục C.
+- [ ] Lấy số **"trước"** của hai chỉ số từ `evidence/` (sổ học kỳ trước đã ẩn danh, nhật ký bấm giờ). Nếu chưa đo thì phải nói thật là chưa có.
+- [ ] Diễn tập **sao lưu và khôi phục** trên staging, chốt sổ tay sự cố 1 trang ([mục 11](#11-vận-hành-và-sổ-tay-sự-cố-bản-nháp)).
+- [ ] Tính **Bảng 3.4** bằng AWS Pricing Calculator.
+- [ ] Làm **bảng tự tính % hoàn thành** từ [mục 2](#2-phạm-vi-mvp-và-tiến-độ).
+- [ ] Gửi thử một email nhắc nợ thật (`POST /api/nhac-no/chay-thu`) và chụp ảnh tin nhận được.
+
+### Kiểm chứng đề tài (CH1, NFR)
+
+- [ ] Đối chiếu số kịch bản truy cập chéo trong repo; nếu <20 thì bổ sung đủ ≥20.
+- [ ] Chạy bộ kiểm thử ở **hai cấu hình** (chỉ lọc ở ứng dụng có gây lỗi lọc, và RLS), ghi số kịch bản lọt vào Bảng 3.3. Đề cương lên lịch W4–W5, **cần xác nhận đã làm chưa**.
+- [ ] Ánh xạ TC01–TC06 sang test thật, điền cột "Đạt". Kiểm tra backend có xử lý xung đột đồng thời cho TC06 chưa.
+- [ ] Đo hiệu năng p95 với dữ liệu mô phỏng 100 trung tâm (chọn công cụ tải).
+- [ ] Bấm giờ điểm danh một lớp với ≥3 người dùng thật.
+
+### Backend
+
+- [ ] `KeycloakAdminClient` đang ép `emailVerified: true`, nên gõ sai email vẫn đăng ký được (ảnh hưởng Quên mật khẩu).
+- [ ] N+1 ở `HocPhiService.layDanhSachHoaDon` và `LopService.layDanhSachLop`.
+- [ ] API cho vai trò `PARENT` (Should: cổng phụ huynh).
+- [ ] Chưa kiểm tra chắc: ghi nhận thanh toán một phần, sửa số tiền kèm lý do, cảnh báo xung đột version, `@DecimalMax`, chống trùng lịch giáo viên.
+- [ ] ShedLock cho `NhacNoScheduler` nếu chạy nhiều instance.
+
+### Giao diện và hạ tầng phụ
+
+- [ ] Xác nhận Giai đoạn 1 giao diện mới ([mục 16](#16-giao-diện-mới-đang-làm-dở)), xin giao lại Giai đoạn 2.
+- [ ] Sao chép bản sao lưu ra ngoài máy chủ; thêm giám sát và log tập trung.
+- [ ] Kiểm tra `evidence/README.md` đã sửa có chủ ý không (từng thấy ở trạng thái modified không do Claude đưa).
+- [ ] Terraform (Could), chỉ khi còn thời gian.
+
+### CP9–CP10 (chỉ nhắc theo đề cương)
+
+- [ ] W9 (11/12): Chương 4 (kết quả, hạn chế, hướng phát triển) chỉ viết được sau khi có số pilot; báo cáo đủ 4 chương nháp; thuyết trình thử 7 phút.
+- [ ] W10 (18/12): bản v1.0 và README cuối; báo cáo ≤50 trang; video demo 3–5 phút; phiếu theo dõi đủ chữ ký.
+
+---
+
+## 15. Quy trình làm việc giữa các phiên
+
+Mỗi phiên với Claude không nhớ phiên trước (trừ khi bật bộ nhớ). Quy ước để các phiên nối tiếp:
+
+### Đầu phiên
+
+1. Đưa README này và nói rõ mục tiêu của phiên (ví dụ "dựng staging", "viết sổ tay sự cố").
+2. Nêu **tuần hiện tại và checkpoint**, và việc đang dở theo [mục 14](#14-việc-cần-làm-tiếp).
+3. Nếu cần Claude đọc mã, tải lên bản nén **không có** `.env`, `certs/`, `node_modules/`, `.git/`. Nếu cần bám đề cương, tải kèm file đề cương.
+
+### Cách phối hợp đã hoạt động tốt
+
+- Claude đưa mã dạng **copy-paste theo từng file**, đường dẫn rõ ràng. Không đưa file zip.
+- Mỗi bước có lệnh kiểm tra và **kết quả mong đợi**. Bạn chạy rồi dán kết quả hoặc ảnh chụp.
+- Claude phải nói rõ **phần nào đã chạy thật (ở đâu)** và **phần nào chưa kiểm chứng**. Claude không chạy được Docker/Maven trong môi trường của mình; bằng chứng thật đến từ máy bạn và CI.
+- Lệnh dành cho **PowerShell cũ**: không `&&`, dùng `curl.exe`, chạy từng lệnh riêng hoặc dùng `;`. Terminal nằm trong IDE Antigravity.
+- Khi lỗi: dán **dòng lỗi gốc** (log container, log CI, kết quả `npm test`), không chỉ ảnh phần cuối.
+- Với đồ án: **không điền số chưa đo** vào bảng trước–sau, NFR hay chi phí. Ghi "chưa đo" cho đến khi có bằng chứng lưu trong `evidence/`.
+
+### Cuối phiên
+
+1. `git status --short`, đọc danh sách trước khi commit. **Không** commit: `.env`, `certs/`, `backups/`, `tao_realm.py`, `*.bak`, `build.log`, `node_modules/`, `dist/`.
+2. Commit, push, xem tab Actions xanh.
+3. **Cập nhật README này**: [mục 2](#2-phạm-vi-mvp-và-tiến-độ) (tiến độ), [mục 3](#3-vị-trí-hiện-tại-tuần-8--cp8) (tuần/checkpoint), [mục 4](#4-trạng-thái-kỹ-thuật) (bằng chứng), [mục 14](#14-việc-cần-làm-tiếp) (việc tiếp theo), mục 17 (lịch sử) và ngày ở đầu file.
+4. Với đồ án: ghi bản dùng AI của phiên vào **Phụ lục A (Nhật ký sử dụng AI)**: ngày, công cụ, việc chính, cách bạn kiểm chứng, phần bạn tự sửa hoặc quyết định khác AI.
+
+### Mẫu tin nhắn mở đầu phiên
+
+```
+Đây là README của dự án EduNest (đồ án chuyên ngành, tuần <N>, CP<N>).
+Hôm nay mình muốn: <mục tiêu>.
+Mình đã xác nhận: <những gì đã chạy được>.
+Chưa xác nhận: <những gì chưa>.
+Hãy đưa mã dạng copy-paste theo từng file, kèm lệnh kiểm tra, và nói rõ phần nào chưa kiểm chứng.
+```
+
+---
+
+## 16. Giao diện mới (đang làm dở)
+
+- **Giai đoạn 1** (đã đưa mã): khung giao diện (sidebar, header, breadcrumb), bộ component (Card, KPI, DataTable, Badge...), dữ liệu mẫu hai trung tâm, màn Tổng quan có biểu đồ, TypeScript cho code mới, 64 test (Claude chạy trong môi trường của mình). **Bạn chưa xác nhận đã dán vào repo và chạy `npm test` / `npm run dev`.**
+- **Giai đoạn 2** (viết dở khi cuộc trò chuyện dừng, **chưa giao mã**): Học viên + wizard nhập Excel, Lớp học, Học phí, Nhắc nợ, Báo cáo, Nhật ký kiểm toán, màn Giáo viên và Phụ huynh. Cần mở phiên mới và yêu cầu làm lại hoặc giao lại.
+- Giao diện cũ đầy đủ chức năng thật chạy ở `/legacy`. **Bản production hiện chuyển `/app` về `/legacy`** cho đến khi từng màn mới nối backend.
+- Chế độ demo (dữ liệu mẫu) chỉ tồn tại khi `npm run dev`; bản build production luôn tắt (có test `App.production.test.tsx`).
+- Role `PARENT` cần API backend mới trước khi làm cổng phụ huynh.
+
+**Ưu tiên:** với CP8 (hạ tầng, vận hành), giao diện mới là việc phụ; giao diện cũ `/legacy` đã đủ để pilot nếu hệ thống chạy được.
+
+---
+
+## 17. Lịch sử công việc
+
+1. **Rà soát trước khi deploy:** đọc toàn bộ dự án, liệt kê điểm chặn (Keycloak `start-dev`, mật khẩu mặc định, `.env`/`certs` trong bản nén, realm chỉ localhost, nginx cố định cổng 3443, actuator lộ, đăng ký công khai không giới hạn, N+1).
+2. **Cấu hình production:** compose prod độc lập, `.env.example`, `.gitignore`, `db/init-prod/01_roles.sh`, `backup.sh`, Caddyfile, `application-prod.yml`, `nginx.prod.conf.template`, Dockerfile frontend nhận build-arg, realm dev/prod (sinh bằng script dùng một lần).
+3. **Frontend an toàn và có test:** PKCE, xử lý 401, chống bấm đúp (`useBusy`), file Excel mẫu, kỳ học phí mặc định theo tháng hiện tại, 19 test.
+4. **Đưa lên repo và CI:** xử lý các lỗi đặt nhầm file, nhiều bản React, YAML bị gộp dòng, Maven 429. Kết quả: backend 30 test, 4 job CI xanh.
+5. **Giao diện mới:** Giai đoạn 1 đã giao mã; Giai đoạn 2 viết dở.
+6. **Gắn README với đề cương đồ án** (tuần 8): đối chiếu Must/Should/Could, CP8, test case, NFR, chi phí, sổ tay sự cố nháp.
+
+---
+
+## 18. Sự cố đã gặp và cách xử lý
+
+| Triệu chứng | Nguyên nhân | Cách xử lý |
+|---|---|---|
+| `The token '&&' is not a valid statement separator` | PowerShell cũ | Chạy từng lệnh riêng hoặc dùng `;` |
+| `npm error Missing script: "test"` | Chưa thêm `"test": "vitest run"` vào `frontend/package.json` | Thêm vào `scripts` |
+| `Invalid hook call`, nhiều bản React | Lỡ `npm install` ở thư mục gốc | Xóa `node_modules` và `package.json` thừa ở gốc, `git checkout -- package-lock.json`, cài lại trong `frontend/` |
+| `Found multiple elements` / `ResizeObserver is not defined` | `src/test/setup.js` thiếu `cleanup` và stub `ResizeObserver` | Dùng setup đầy đủ |
+| DB báo `Thiếu APP_DB_PASSWORD` ở bản dev | `01_roles.sh` nằm nhầm trong `db/init` | Chuyển sang `db/init-prod/`, `docker compose down -v` rồi chạy lại |
+| Keycloak: `A redirect URI is not a valid URI` | Realm prod nằm trong `infra/keycloak/` | Chuyển sang `infra/keycloak-prod/` |
+| CI: `missing a mount target` | YAML trong `docker-compose.prod.yml` bị gộp dòng khi dán | Mỗi khóa và mỗi dòng `- ...` riêng một dòng, đúng thụt lề |
+| `compose-smoke` đỏ, log có `429` | Maven Central giới hạn tần suất | Re-run failed jobs; Dockerfile đã có thử lại |
+| `Error while Killing` khi Ctrl+C hai lần | Dừng Docker cưỡng bức | Chỉ là cảnh báo; chạy nền bằng `up -d` |
+| IDE báo lỗi trong `Caddyfile` | IDE nhầm là Dockerfile | Đặt file association của `Caddyfile` là Plain Text |
+| `git update-index --chmod=+x` báo `cannot add to the index` | File `.sh` chưa `git add` | `git add` trước, rồi đặt quyền |
+| Trang Keycloak không có tài khoản | Chưa đăng ký trung tâm | Mở `/register` của ứng dụng trước |
+
+---
+
+## 19. Quy ước
+
+- **Ngôn ngữ:** giao diện và tài liệu bằng tiếng Việt; tên hàm/biến nghiệp vụ đặt tiếng Việt không dấu (`layDanhSachLop`...), giữ nhất quán.
+- **Bí mật:** không commit `.env`, khóa riêng, mật khẩu. Máy chủ thật dùng giá trị **mới sinh**, không dùng lại giá trị dev hoặc giá trị từng xuất hiện trong chat.
+- **Giá trị mặc định công khai** (nằm trong mã nguồn, coi như đã lộ, chỉ dùng cho dev): `admin/admin`, `edunest-backend-dev-secret`, mật khẩu role dev trùng tên.
+- **Xuống dòng:** `*.sh` và `Caddyfile` luôn LF (`.gitattributes`).
+- **Commit:** thông điệp ngắn nêu rõ thay đổi; không gộp thay đổi không liên quan.
+- **Demo/mock:** chỉ có ở `npm run dev`; `App.production.test.tsx` phải luôn xanh.
+- **Thời gian:** theo múi giờ `Asia/Ho_Chi_Minh` (kể cả backend `-Duser.timezone=Asia/Ho_Chi_Minh`).
+- **Trung thực số liệu (đồ án):** mọi số trong bảng trước–sau, NFR, chi phí phải có bằng chứng lưu trong `evidence/`; chưa đo thì ghi "chưa đo".

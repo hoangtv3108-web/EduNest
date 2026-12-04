@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { layTrungTamHienTai } from '../api/tenantApi'
 import BaoCaoAuditTab from './BaoCaoAuditTab'
 import { useAuth } from '../auth/AuthContext'
+import { useBusy } from '../hooks/useBusy'
 import {
     previewExcelHocVien,
     importExcelHocVien,
@@ -40,12 +41,24 @@ const THU_IN_WEEK = [
     { label: 'Chủ Nhật', val: 7 },
 ]
 
+function homNayVN() {
+    const [y, m, d] = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date()).split('-').map(Number)
+    return { y, m, d }
+}
+const kyHocPhiMacDinh = () => { const { y, m } = homNayVN(); return `Tháng ${m}/${y}` }
+const cuoiThangMacDinh = () => {
+    const { y, m } = homNayVN()
+    const ngayCuoi = new Date(y, m, 0).getDate()
+    return `${y}-${String(m).padStart(2, '0')}-${String(ngayCuoi).padStart(2, '0')}`
+}
+
 export default function DashboardPage() {
     const { user, logout } = useAuth()
     const [tenant, setTenant] = useState(null)
     const [activeTab, setActiveTab] = useState('hoc-vien')
     const [error, setError] = useState('')
     const [successMsg, setSuccessMsg] = useState('')
+    const { run, isBusy } = useBusy()
 
     // Module 1 states
     const [hocViens, setHocViens] = useState([])
@@ -92,8 +105,8 @@ export default function DashboardPage() {
 
     // Module 5 states (Học phí)
     const [selectedLopHocPhi, setSelectedLopHocPhi] = useState('')
-    const [kyHocPhi, setKyHocPhi] = useState('Tháng 11/2026')
-    const [hanDong, setHanDong] = useState('2026-11-30')
+    const [kyHocPhi, setKyHocPhi] = useState(kyHocPhiMacDinh)
+    const [hanDong, setHanDong] = useState(cuoiThangMacDinh)
     const [hoaDons, setHoaDons] = useState([])
 
     // Clear notifications on tab change
@@ -406,6 +419,9 @@ export default function DashboardPage() {
                         <p className="muted" style={{ marginBottom: 10 }}>
                             Cột mẫu: <code>Họ tên PH | SĐT Zalo | Email | Họ tên Học Viên | Ngày sinh (dd/MM/yyyy)</code>
                         </p>
+                        <p style={{ marginBottom: 10 }}>
+                            <a href="/mau-hoc-vien.xlsx" download="mau-hoc-vien.xlsx">⬇ Tải file Excel mẫu</a>
+                        </p>
                         <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
                             <input
                                 type="file"
@@ -511,7 +527,7 @@ export default function DashboardPage() {
 
                     <div className="grid-2">
                         <div>
-                            <form className="form-box" onSubmit={handleTaoLop}>
+                            <form className="form-box" onSubmit={(e) => { e.preventDefault(); run('taoLop', () => handleTaoLop(e)) }}>
                                 <h3>Thêm Lớp Học Mới</h3>
                                 <label className="field">
                                     <span>Tên lớp học</span>
@@ -521,7 +537,7 @@ export default function DashboardPage() {
                                     <span>Học phí mỗi buổi (VNĐ)</span>
                                     <input type="number" value={hocPhiMoi} onChange={e => setHocPhiMoi(e.target.value)} step="10000" min="0" required />
                                 </label>
-                                <button type="submit" className="btn-sm" style={{ width: 'auto' }}>+ Tạo lớp học</button>
+                                <button type="submit" className="btn-sm" style={{ width: 'auto' }} disabled={isBusy('taoLop')}>+ Tạo lớp học</button>
                             </form>
 
                             <h3>Danh sách Lớp học ({lops.length})</h3>
@@ -548,7 +564,7 @@ export default function DashboardPage() {
                                                 <td>
                                                     <div className="btn-group">
                                                         <button className="btn-sm secondary" onClick={() => handleXemBuoiHoc(l)}>Lịch học</button>
-                                                        <button className="btn-sm btn-danger" onClick={() => handleXoaLop(l.id)}>Xóa</button>
+                                                        <button className="btn-sm btn-danger" disabled={isBusy('xoa-' + l.id)} onClick={() => run('xoa-' + l.id, () => handleXoaLop(l.id))}>Xóa</button>
                                                     </div>
                                                 </td>
                                             </tr>
@@ -562,7 +578,7 @@ export default function DashboardPage() {
                             {selectedLopForSchedule ? (
                                 <div className="form-box">
                                     <h3>Thiết lập Lịch học: {selectedLopForSchedule.tenLop}</h3>
-                                    
+
                                     {/* Toggle 2 chế độ nhập ngày */}
                                     <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
                                         <button
@@ -583,7 +599,7 @@ export default function DashboardPage() {
 
                                     {/* CHẾ ĐỘ 1: THEO LỊCH ĐỊNH KỲ */}
                                     {cheDoNhapLich === 'dinh-ky' && (
-                                        <form onSubmit={handleSinhBuoiHocDinhKy}>
+                                        <form onSubmit={(e) => { e.preventDefault(); run('sinhBuoi', () => handleSinhBuoiHocDinhKy(e)) }}>
                                             <label className="field">
                                                 <span>Ngày bắt đầu</span>
                                                 <input type="date" value={ngayBatDau} onChange={e => setNgayBatDau(e.target.value)} required />
@@ -630,7 +646,7 @@ export default function DashboardPage() {
                                                     Cho phép sinh ngày trong quá khứ (nhập bù dữ liệu cũ)
                                                 </label>
                                             </div>
-                                            <button type="submit" className="btn-sm btn-success" style={{ width: 'auto' }}>
+                                            <button type="submit" className="btn-sm btn-success" style={{ width: 'auto' }} disabled={isBusy('sinhBuoi')}>
                                                 ⚡ Tự động sinh {soBuoi} buổi học
                                             </button>
                                         </form>
@@ -638,7 +654,7 @@ export default function DashboardPage() {
 
                                     {/* CHẾ ĐỘ 2: NHẬP THỦ CÔNG */}
                                     {cheDoNhapLich === 'thu-cong' && (
-                                        <form onSubmit={handleTaoBuoiHocThuCong}>
+                                        <form onSubmit={(e) => { e.preventDefault(); run('buoiThuCong', () => handleTaoBuoiHocThuCong(e)) }}>
                                             <label className="field">
                                                 <span>Ngày học cụ thể</span>
                                                 <input type="date" value={ngayHocThuCong} onChange={e => setNgayHocThuCong(e.target.value)} required />
@@ -657,7 +673,7 @@ export default function DashboardPage() {
                                                 <input type="checkbox" checked={choPhepQuaKhuThuCong} onChange={e => setChoPhepQuaKhuThuCong(e.target.checked)} />
                                                 Cho phép nhập ngày trong quá khứ (nhập bù)
                                             </label>
-                                            <button type="submit" className="btn-sm btn-success" style={{ width: 'auto' }}>
+                                            <button type="submit" className="btn-sm btn-success" style={{ width: 'auto' }} disabled={isBusy('buoiThuCong')}>
                                                 + Lưu buổi học thủ công
                                             </button>
                                         </form>
@@ -762,8 +778,8 @@ export default function DashboardPage() {
 
                             <button
                                 style={{ marginTop: 16, width: 'auto' }}
-                                disabled={!selectedLopGhiDanh || selectedHvIds.length === 0}
-                                onClick={handleGhiDanh}
+                                disabled={!selectedLopGhiDanh || selectedHvIds.length === 0 || isBusy('ghiDanh')}
+                                onClick={() => run('ghiDanh', handleGhiDanh)}
                             >
                                 + Ghi danh ({selectedHvIds.length}) học viên
                             </button>
@@ -798,16 +814,16 @@ export default function DashboardPage() {
                                                 <td>
                                                     <div className="btn-group">
                                                         {gd.trangThai === 'DANG_HOC' && (
-                                                            <button 
-                                                                className="btn-sm secondary" 
+                                                            <button
+                                                                className="btn-sm secondary"
                                                                 title="Chuyển trạng thái sang ĐÃ NGHỈ để bảo toàn lịch sử hóa đơn"
                                                                 onClick={() => handleDoiTrangThaiGhiDanh(gd.id, 'DA_NGHI')}
                                                             >
                                                                 Nghỉ học
                                                             </button>
                                                         )}
-                                                        <button 
-                                                            className="btn-sm btn-danger" 
+                                                        <button
+                                                            className="btn-sm btn-danger"
                                                             title="Xóa ghi danh"
                                                             onClick={() => handleHuyGhiDanh(gd.id)}
                                                         >
@@ -931,7 +947,8 @@ export default function DashboardPage() {
                                 <button
                                     style={{ marginTop: 16, width: 'auto' }}
                                     className="btn-success"
-                                    onClick={handleLuuDiemDanh}
+                                    disabled={isBusy('diemDanh')}
+                                    onClick={() => run('diemDanh', handleLuuDiemDanh)}
                                 >
                                     💾 Lưu kết quả điểm danh
                                 </button>
@@ -948,7 +965,7 @@ export default function DashboardPage() {
                         <h2>Tính học phí tự động & Quản lý Hóa đơn</h2>
                     </div>
 
-                    <form className="form-box" onSubmit={handleTinhHocPhi}>
+                    <form className="form-box" onSubmit={(e) => { e.preventDefault(); run('tinhHocPhi', () => handleTinhHocPhi(e)) }}>
                         <h3>Tự động sinh Hóa đơn theo lớp & kỳ học</h3>
                         <p className="muted" style={{ marginBottom: 12 }}>
                             Công thức tự động: <code>Số tiền = (Số buổi học của lớp) × (Học phí mỗi buổi)</code>
@@ -976,7 +993,7 @@ export default function DashboardPage() {
                                 <input type="date" value={hanDong} onChange={e => setHanDong(e.target.value)} required />
                             </label>
                         </div>
-                        <button type="submit" className="btn-sm btn-success" style={{ width: 'auto', marginTop: 8 }}>
+                        <button type="submit" className="btn-sm btn-success" style={{ width: 'auto', marginTop: 8 }} disabled={isBusy('tinhHocPhi')}>
                             ⚡ Kích hoạt tính học phí tự động
                         </button>
                     </form>
@@ -1017,7 +1034,8 @@ export default function DashboardPage() {
                                         <td>
                                             <button
                                                 className="btn-sm secondary"
-                                                onClick={() => toggleTrangThaiHoaDon(hd)}
+                                                disabled={isBusy('hd-' + hd.id)}
+                                                onClick={() => run('hd-' + hd.id, () => toggleTrangThaiHoaDon(hd))}
                                             >
                                                 {hd.trangThai === 'DA_THANH_TOAN' ? 'Hoàn chưa nộp' : 'Đánh dấu đã nộp'}
                                             </button>

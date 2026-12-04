@@ -76,7 +76,7 @@ export default function RegisterPage() {
 
         // Đăng ký xong thì đăng nhập luôn bằng chính thông tin vừa nhập.
         try {
-            await login(form.emailQuanTri, form.matKhau)
+            await login({ loginHint: form.emailQuanTri.trim(), returnTo: '/app' })
         } catch {
             navigate('/login', {
                 replace: true,

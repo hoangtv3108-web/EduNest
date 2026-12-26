@@ -1,4 +1,4 @@
-import { api, ApiError } from './http'
+import { api, ApiError, checkApiResponse, fetchApi } from './http'
 import { getAccessToken } from '../auth/tokenStore'
 
 // --- Báo cáo cuối tháng (CENTER_ADMIN) ---
@@ -18,7 +18,7 @@ export const layAuditLog = ({ hanhDong = '', tuNgay = '', denNgay = '', page = 0
 }
 
 // --- Nhắc học phí tự động (CENTER_ADMIN) ---
-export const chayThuNhacNo = () => api('/api/nhac-no/chay-thu', { method: 'POST' })
+export const chayThuNhacNo = () => api('/api/nhac-no/chay-ngay', { method: 'POST' })
 
 export const layLichSuNhacNo = (gioiHan = 20) => api(`/api/nhac-no/lich-su?gioiHan=${gioiHan}`)
 
@@ -27,16 +27,8 @@ export async function taiFile(path) {
     const token = await getAccessToken()
     if (!token) throw new ApiError(401, 'Phiên đăng nhập đã hết hạn')
 
-    let res
-    try {
-        res = await fetch(path, { headers: { Authorization: `Bearer ${token}` } })
-    } catch {
-        throw new ApiError(0, 'Không kết nối được máy chủ')
-    }
-    if (!res.ok) {
-        const data = await res.json().catch(() => null)
-        throw new ApiError(res.status, data?.message ?? res.statusText, data)
-    }
+    const res = await fetchApi(path, { headers: { Authorization: `Bearer ${token}` } })
+    await checkApiResponse(res)
 
     const disposition = res.headers.get('Content-Disposition') ?? ''
     const khop = /filename\*?=(?:UTF-8'')?"?([^";]+)"?/i.exec(disposition)

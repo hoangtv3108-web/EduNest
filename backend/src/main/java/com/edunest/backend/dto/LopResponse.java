@@ -9,6 +9,7 @@ public class LopResponse {
     private BigDecimal hocPhiMoiBuoi;
     private String trangThai;
     private UUID giaoVienId;
+    private String tenGiaoVien;
     private long soBuoiHoc;
     private long soHocVien;
 
@@ -39,6 +40,8 @@ public class LopResponse {
 
     public UUID getGiaoVienId() { return giaoVienId; }
     public void setGiaoVienId(UUID giaoVienId) { this.giaoVienId = giaoVienId; }
+    public String getTenGiaoVien() { return tenGiaoVien; }
+    public void setTenGiaoVien(String tenGiaoVien) { this.tenGiaoVien = tenGiaoVien; }
 
     public long getSoBuoiHoc() { return soBuoiHoc; }
     public void setSoBuoiHoc(long soBuoiHoc) { this.soBuoiHoc = soBuoiHoc; }

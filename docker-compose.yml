@@ -28,6 +28,7 @@ services:
       KEYCLOAK_ADMIN_PASSWORD: admin
     volumes:
       - ./infra/keycloak:/opt/keycloak/data/import:ro
+      - ./infra/keycloak-theme/edunest:/opt/keycloak/themes/edunest:ro
     ports:
       - "8081:8080"
     depends_on:

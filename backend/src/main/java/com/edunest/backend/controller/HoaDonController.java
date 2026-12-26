@@ -8,7 +8,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 
 @RestController
@@ -47,15 +46,17 @@ public class HoaDonController {
     @PatchMapping("/{id}/trang-thai")
     public ResponseEntity<Void> capNhatTrangThai(
             @PathVariable UUID id,
-            @RequestBody Map<String, String> body) {
-        String trangThai = body.get("trangThai");
+            @Valid @RequestBody TrangThaiRequest body) {
+        String trangThai = body.trangThai();
         if (trangThai == null || trangThai.isBlank()) {
             return ResponseEntity.badRequest().build();
         }
         if (!HocPhiService.TRANG_THAI_HOP_LE.contains(trangThai)) {
             return ResponseEntity.badRequest().build();
         }
-        hocPhiService.capNhatTrangThai(id, trangThai);
+        hocPhiService.capNhatTrangThai(id, trangThai, body.version());
         return ResponseEntity.noContent().build();
     }
+
+    public record TrangThaiRequest(String trangThai, @jakarta.validation.constraints.Min(0) Integer version) {}
 }

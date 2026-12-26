@@ -1,5 +1,9 @@
 {
     "realm": "edunest",
+    "loginTheme": "edunest",
+    "internationalizationEnabled": true,
+    "supportedLocales": ["vi", "en"],
+    "defaultLocale": "vi",
     "displayName": "EduNest",
     "enabled": true,
     "registrationAllowed": false,
@@ -42,6 +46,17 @@
                 "post.logout.redirect.uris": "${APP_URL}/*"
             },
             "protocolMappers": [
+                {
+                    "name": "edunest-api-audience",
+                    "protocol": "openid-connect",
+                    "protocolMapper": "oidc-audience-mapper",
+                    "consentRequired": false,
+                    "config": {
+                        "included.custom.audience": "edunest-api",
+                        "access.token.claim": "true",
+                        "id.token.claim": "false"
+                    }
+                },
                 {
                     "name": "tenant_id",
                     "protocol": "openid-connect",
@@ -108,6 +123,7 @@
     "ssoSessionIdleTimeout": 28800,
     "ssoSessionMaxLifespan": 36000,
     "passwordPolicy": "length(8) and notUsername",
+    "verifyEmail": true,
     "smtpServer": {
         "host": "${SMTP_HOST}",
         "port": "${SMTP_PORT}",

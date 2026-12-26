@@ -1,6 +1,10 @@
-const vnd = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND', maximumFractionDigits: 0 })
+const vnd = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND', minimumFractionDigits: 0, maximumFractionDigits: 2 })
 
 export const formatVND = (n: number): string => vnd.format(n)
+
+export function foldSearch(value: string): string {
+    return value.toLocaleLowerCase('vi').normalize('NFD').replace(/\p{Diacritic}/gu, '').replace(/đ/g, 'd')
+}
 
 /** ISO yyyy-mm-dd (hoặc ISO datetime) -> dd/MM/yyyy */
 export function formatDate(iso: string): string {

@@ -17,7 +17,7 @@ export default function PageHeader({ crumbs, title, description, actions }: Page
     return (
         <div className="ax-page-head">
             <div>
-                <nav aria-label="Đường dẫn" className="ax-crumbs">
+                {crumbs.length > 0 && <nav aria-label="Đường dẫn" className="ax-crumbs">
                     <ol>
                         {crumbs.map((c, i) => (
                             <li key={`${c.label}-${i}`} aria-current={i === crumbs.length - 1 ? 'page' : undefined}>
@@ -25,7 +25,7 @@ export default function PageHeader({ crumbs, title, description, actions }: Page
                             </li>
                         ))}
                     </ol>
-                </nav>
+                </nav>}
                 <h1 className="ax-page-title">{title}</h1>
                 {description && <p className="ax-page-desc">{description}</p>}
             </div>

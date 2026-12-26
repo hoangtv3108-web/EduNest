@@ -23,6 +23,7 @@ describe('startLogin', () => {
         expect(url.pathname).toBe('/realms/edunest/protocol/openid-connect/auth')
         expect(url.searchParams.get('response_type')).toBe('code')
         expect(url.searchParams.get('code_challenge_method')).toBe('S256')
+        expect(url.searchParams.get('ui_locales')).toBe('vi')
         expect(url.searchParams.get('code_challenge')).toBeTruthy()
         expect(url.searchParams.get('redirect_uri')).toBe(`${window.location.origin}/auth/callback`)
         expect(url.searchParams.get('login_hint')).toBe('a@b.vn')
@@ -118,6 +119,22 @@ describe('phiên và làm mới token', () => {
         expect(m.getTokens()).toBeNull()
         expect(m.consumeFlash()).toMatch(/hết hạn/)
         expect(m.consumeFlash()).toBeNull()
+    })
+
+    it('bỏ kết quả làm mới đang chờ sau khi đăng xuất', async () => {
+        luuToken(1000, 900_000, 'CU')
+        const m = await nap()
+        vi.spyOn(m.dieuHuong, 'di').mockImplementation(() => {})
+        let complete
+        vi.stubGlobal('fetch', vi.fn(() => new Promise(resolve => { complete = resolve })))
+
+        const pending = m.getAccessToken()
+        m.logout()
+        complete(await phanHoi(tokenOk))
+
+        expect(await pending).toBeNull()
+        expect(m.getTokens()).toBeNull()
+        expect(sessionStorage.getItem('edunest.tokens')).toBeNull()
     })
 
     it('đăng xuất xoá token cục bộ và chuyển tới trang logout của Keycloak', async () => {

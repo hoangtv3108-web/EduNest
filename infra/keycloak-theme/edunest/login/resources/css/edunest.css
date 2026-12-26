@@ -1,0 +1,15 @@
+.login-pf body { background: #F6F5F0; color: #14243D; }
+#kc-header { padding-top: 42px; margin-bottom: 22px; }
+#kc-header-wrapper { display: flex; align-items: center; justify-content: center; gap: 10px; color: #14243D; font-weight: 700; letter-spacing: -.035em; text-transform: none; }
+#kc-header-wrapper::before { content: ''; flex: 0 0 38px; height: 38px; background: url('../img/edunest-mark.svg') center / contain no-repeat; }
+.login-pf-page .card-pf { background: #fff; border: 1px solid #CBD2DE; border-top: 4px solid #2856D9; border-radius: 16px; box-shadow: 0 8px 24px rgb(32 48 90 / .07); }
+.login-pf-page h1 { color: #14243D; font-weight: 700; }
+#kc-content :is(.form-control, .pf-v5-c-form-control, .pf-v6-c-form-control) { min-height: 42px; color: #14243D; border-radius: 8px; }
+#kc-content :is(.btn-primary, .pf-m-primary, #kc-login, #kc-form-buttons input[type="submit"]) { min-height: 44px; background: #2856D9; border: 1px solid #2856D9; border-radius: 8px; color: #fff; text-shadow: none; }
+#kc-content :is(.btn-primary, .pf-m-primary, #kc-login, #kc-form-buttons input[type="submit"]):hover { background: #1E3FA8; border-color: #1E3FA8; }
+#kc-content :focus-visible, #kc-locale :focus-visible { outline: 2px solid #2856D9; outline-offset: 3px; }
+#kc-info-wrapper { background: #EFF0FF; border-radius: 0 0 12px 12px; }
+@media (max-width: 480px) {
+    #kc-info, #kc-info-wrapper { box-sizing: border-box; width: auto; max-width: 100%; margin-inline: 0; }
+    #kc-info-wrapper, #kc-content { overflow-wrap: anywhere; }
+}

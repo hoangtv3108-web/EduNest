@@ -9,6 +9,7 @@ import com.edunest.backend.repository.*;
 import com.edunest.backend.tenant.TenantContext;
 import com.edunest.backend.util.ThoiGianVN;
 import org.springframework.stereotype.Service;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
@@ -21,9 +22,9 @@ public class HocPhiService {
     private final LopRepository lopRepository;
     private final BuoiHocRepository buoiHocRepository;
     private final GhiDanhRepository ghiDanhRepository;
-    private final HocVienRepository hocVienRepository;
-    private final PhuHuynhRepository phuHuynhRepository;
     private final NhatKyKiemToanService nhatKy;
+    private final KhoaLichHoc khoaLich;
+    private final JdbcClient jdbc;
 
     public static final Set<String> TRANG_THAI_HOP_LE = Set.of("CHUA_THANH_TOAN", "DA_THANH_TOAN");
 
@@ -31,16 +32,14 @@ public class HocPhiService {
             LopRepository lopRepository,
             BuoiHocRepository buoiHocRepository,
             GhiDanhRepository ghiDanhRepository,
-            HocVienRepository hocVienRepository,
-            PhuHuynhRepository phuHuynhRepository,
-            NhatKyKiemToanService nhatKy) {
+            NhatKyKiemToanService nhatKy, KhoaLichHoc khoaLich, JdbcClient jdbc) {
         this.hoaDonHocPhiRepository = hoaDonHocPhiRepository;
         this.lopRepository = lopRepository;
         this.buoiHocRepository = buoiHocRepository;
         this.ghiDanhRepository = ghiDanhRepository;
-        this.hocVienRepository = hocVienRepository;
-        this.phuHuynhRepository = phuHuynhRepository;
         this.nhatKy = nhatKy;
+        this.khoaLich = khoaLich;
+        this.jdbc = jdbc;
     }
 
     /**
@@ -52,16 +51,22 @@ public class HocPhiService {
      */
     @Transactional
     public List<HoaDonHocPhiResponse> tinhHocPhiTuDong(TinhHocPhiRequest req) {
+        khoaLich.khoaTrungTam();
+        checkLegacyWrite();
         UUID tenantId = TenantContext.get();
         if (tenantId == null) {
             throw new IllegalStateException("Không xác định được tenant_id của phiên làm việc");
         }
 
-        Lop lop = lopRepository.findById(req.getLopId())
+        Lop lop = lopRepository.findByIdForUpdate(req.getLopId())
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy lớp học với ID: " + req.getLopId()));
 
-        long soBuoi = buoiHocRepository.countByLopId(lop.getId());
+        String kyHocPhi = req.getKyHocPhi().trim();
+        long soBuoi = buoiHocRepository.countByLopIdAndTrangThai(lop.getId(), "ACTIVE");
         BigDecimal tongTien = BigDecimal.valueOf(soBuoi).multiply(lop.getHocPhiMoiBuoi());
+        if (tongTien.signum() < 0 || tongTien.compareTo(new BigDecimal("9999999999.99")) > 0 || soBuoi > Integer.MAX_VALUE) {
+            throw new IllegalStateException("Tổng học phí hoặc số buổi vượt phạm vi lưu trữ");
+        }
 
         List<GhiDanh> dsGhiDanh = ghiDanhRepository.findByLopId(lop.getId());
         List<HoaDonHocPhi> toSave = new ArrayList<>();
@@ -71,12 +76,18 @@ public class HocPhiService {
         int soHoaDonMoi = 0;
 
         for (GhiDanh gd : dsGhiDanh) {
-            HoaDonHocPhi hd = hoaDonHocPhiRepository
-                    .findByGhiDanhIdAndKyHocPhi(gd.getId(), req.getKyHocPhi())
-                    .orElse(null);
+            List<HoaDonHocPhi> hoaDonCungKy = hoaDonHocPhiRepository.findByGhiDanhVaKy(gd.getId(), kyHocPhi);
+            if (hoaDonCungKy.size() > 1) {
+                throw new IllegalStateException("Kỳ học phí đã có hóa đơn trùng. Cần đối soát trước khi tính lại.");
+            }
+            HoaDonHocPhi hd = hoaDonCungKy.isEmpty() ? null : hoaDonCungKy.getFirst();
 
             if (hd != null) {
-                // Đã có hóa đơn cho kỳ này -> cập nhật lại số buổi và số tiền
+                if ("DA_THANH_TOAN".equals(hd.getTrangThai())) continue;
+                if (!"CHUA_THANH_TOAN".equals(hd.getTrangThai())) {
+                    throw new IllegalStateException("Hóa đơn có trạng thái lịch sử chưa được đối soát");
+                }
+                // Chỉ tính lại hóa đơn chưa thanh toán.
                 Map<String, Object> truoc = chupHoaDon(hd);
                 hd.setSoBuoi((int) soBuoi);
                 hd.setSoTien(tongTien);
@@ -90,7 +101,7 @@ public class HocPhiService {
                 HoaDonHocPhi moi = new HoaDonHocPhi(
                         tenantId,
                         gd.getId(),
-                        req.getKyHocPhi(),
+                        kyHocPhi,
                         tongTien,
                         (int) soBuoi,
                         req.getHanDong());
@@ -99,7 +110,7 @@ public class HocPhiService {
             }
         }
 
-        hoaDonHocPhiRepository.saveAll(toSave);
+        hoaDonHocPhiRepository.saveAllAndFlush(toSave);
 
         for (Map.Entry<HoaDonHocPhi, Map<String, Object>> e : daSua.entrySet()) {
             nhatKy.ghi(HanhDongKiemToan.SUA_HOA_DON_HOC_PHI, HanhDongKiemToan.DOI_TUONG_HOA_DON,
@@ -107,13 +118,13 @@ public class HocPhiService {
         }
         if (soHoaDonMoi > 0) {
             Map<String, Object> moi = new LinkedHashMap<>();
-            moi.put("kyHocPhi", req.getKyHocPhi());
+            moi.put("kyHocPhi", kyHocPhi);
             moi.put("soHoaDonMoi", soHoaDonMoi);
             moi.put("soTien", tongTien);
             moi.put("hanDong", req.getHanDong().toString());
             nhatKy.ghi(HanhDongKiemToan.PHAT_SINH_HOA_DON, HanhDongKiemToan.DOI_TUONG_LOP, lop.getId(), null, moi);
         }
-        return layDanhSachHoaDon(req.getLopId(), req.getKyHocPhi());
+        return layDanhSachHoaDon(req.getLopId(), kyHocPhi);
     }
 
     /**
@@ -121,40 +132,27 @@ public class HocPhiService {
      */
     @Transactional(readOnly = true)
     public List<HoaDonHocPhiResponse> layDanhSachHoaDon(UUID lopId, String kyHocPhi) {
-        List<HoaDonHocPhi> dsHoaDon = hoaDonHocPhiRepository.findAll();
-        List<HoaDonHocPhiResponse> res = new ArrayList<>();
-
-        for (HoaDonHocPhi hd : dsHoaDon) {
-            if (kyHocPhi != null && !kyHocPhi.isBlank() && !hd.getKyHocPhi().equalsIgnoreCase(kyHocPhi)) {
-                continue;
-            }
-
-            GhiDanh gd = ghiDanhRepository.findById(hd.getGhiDanhId()).orElse(null);
-            if (gd == null)
-                continue;
-            if (lopId != null && !gd.getLopId().equals(lopId))
-                continue;
-
-            Lop lop = lopRepository.findById(gd.getLopId()).orElse(null);
-            HocVien hv = hocVienRepository.findById(gd.getHocVienId()).orElse(null);
-            PhuHuynh ph = (hv != null && hv.getPhuHuynhId() != null)
-                    ? phuHuynhRepository.findById(hv.getPhuHuynhId()).orElse(null)
-                    : null;
-
-            res.add(new HoaDonHocPhiResponse(
-                    hd.getId(),
-                    hd.getGhiDanhId(),
-                    hv != null ? hv.getHoTen() : "Không xác định",
-                    lop != null ? lop.getTenLop() : "Không xác định",
-                    ph != null ? ph.getHoTen() : null,
-                    ph != null ? ph.getSdtZalo() : null,
-                    hd.getKyHocPhi(),
-                    hd.getSoTien(),
-                    hd.getSoBuoi(),
-                    hd.getHanDong(),
-                    hd.getTrangThai()));
+        var details = hoaDonHocPhiRepository.listDetails(TenantContext.get(), lopId);
+        if (!details.isEmpty()) {
+            record Balance(UUID id, BigDecimal daDong, BigDecimal conNo) {}
+            Map<UUID, Balance> balances = new HashMap<>();
+            jdbc.sql("""
+                    SELECT h.id,h.da_dong,h.con_no FROM hoa_don_so_du h JOIN ghi_danh g
+                      ON (g.tenant_id,g.id)=(h.tenant_id,h.ghi_danh_id)
+                    WHERE g.lop_id=coalesce(:lop,g.lop_id)
+                    """).param("lop",lopId).query(Balance.class).list()
+                    .forEach(row -> balances.put(row.id(),row));
+            details.forEach(detail -> {
+                Balance value = balances.get(detail.getId());
+                if (value != null) {
+                    detail.setSoDu(value.daDong(), value.conNo());
+                    if (value.conNo().signum()==0 && detail.getSoTien().signum()>0) detail.setTrangThai("DA_THANH_TOAN");
+                }
+            });
         }
-        return res;
+        if (kyHocPhi == null || kyHocPhi.isBlank()) return details;
+        String period = kyHocPhi.trim();
+        return details.stream().filter(invoice -> invoice.getKyHocPhi().trim().equalsIgnoreCase(period)).toList();
     }
 
     /**
@@ -164,14 +162,25 @@ public class HocPhiService {
      * tại thì không làm gì.
      */
     @Transactional
-    public void capNhatTrangThai(UUID id, String trangThai) {
+    public void capNhatTrangThai(UUID id, String trangThai, Integer version) {
+        khoaLich.khoaTrungTam();
+        checkLegacyWrite();
         if (!TRANG_THAI_HOP_LE.contains(trangThai)) {
             throw new IllegalArgumentException("Trạng thái hóa đơn không hợp lệ: " + trangThai);
         }
-        HoaDonHocPhi hd = hoaDonHocPhiRepository.findById(id)
+        HoaDonHocPhi hd = hoaDonHocPhiRepository.findByIdForUpdate(id)
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy hóa đơn với ID: " + id));
         if (trangThai.equals(hd.getTrangThai())) {
             return;
+        }
+        if (version != null && !version.equals(hd.getVersion())) {
+            throw new IllegalStateException("Hóa đơn đã thay đổi. Hãy tải lại trước khi xác nhận.");
+        }
+        if (!TRANG_THAI_HOP_LE.contains(hd.getTrangThai())) {
+            throw new IllegalStateException("Hóa đơn có trạng thái lịch sử chưa được đối soát");
+        }
+        if ("DA_THANH_TOAN".equals(trangThai) && hd.getSoTien().signum() <= 0) {
+            throw new IllegalStateException("Chỉ ghi nhận thanh toán cho hóa đơn có số tiền dương");
         }
         Map<String, Object> truoc = chupHoaDon(hd);
 
@@ -182,6 +191,12 @@ public class HocPhiService {
 
         nhatKy.ghi(daNop ? HanhDongKiemToan.XAC_NHAN_NOP_HOC_PHI : HanhDongKiemToan.HUY_XAC_NHAN_NOP_HOC_PHI,
                 HanhDongKiemToan.DOI_TUONG_HOA_DON, hd.getId(), truoc, chupHoaDon(hd));
+    }
+
+    private void checkLegacyWrite() {
+        if (jdbc.sql("SELECT EXISTS (SELECT 1 FROM ky_thu)").query(Boolean.class).single()) {
+            throw new IllegalStateException("Trung tâm đã sử dụng sổ học phí. Hãy ghi nhận giao dịch hoặc phát hành theo kỳ.");
+        }
     }
 
     /**

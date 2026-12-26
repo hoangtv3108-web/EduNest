@@ -9,8 +9,15 @@ spring:
     username: ${SMTP_USER:}
     password: ${SMTP_PASSWORD:}
     properties:
+      mail.smtp.connectiontimeout: ${SMTP_CONNECT_TIMEOUT_MS:5000}
+      mail.smtp.timeout: ${SMTP_READ_TIMEOUT_MS:10000}
+      mail.smtp.writetimeout: ${SMTP_WRITE_TIMEOUT_MS:10000}
       mail.smtp.auth: ${SMTP_AUTH:true}
       mail.smtp.starttls.enable: ${SMTP_STARTTLS:true}
+      mail.smtp.starttls.required: ${SMTP_STARTTLS_REQUIRED:true}
+      mail.smtp.ssl.checkserveridentity: true
+  jpa:
+    open-in-view: false
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/edunest}
     username: ${DB_USER:edunest_app}
@@ -45,19 +52,22 @@ management:
         include: health
   endpoint:
     health:
-      show-details: always
+      show-details: never
 
 edunest:
   nhac-no:
-    bat-tu-dong: ${NHAC_NO_BAT_TU_DONG:true}
-    cron: ${NHAC_NO_CRON:0 0 8 * * *}          
-    so-ngay-truoc-toi-thieu: 2                  
-    so-ngay-truoc-toi-da: 3
-    so-lan-thu-lai-toi-da: 3                   
-    kenh-gui: ${NHAC_NO_KENH_GUI:EMAIL}         
+    bat-tu-dong: ${NOTIFICATION_SCHEDULER_ENABLED:${NHAC_NO_BAT_TU_DONG:false}}
+    cron: ${NHAC_NO_CRON:0 */5 * * * *}
     email:
       tu-dia-chi: ${NHAC_NO_EMAIL_FROM:no-reply@edunest.local}
-    zalo:
-      webhook-url: ${ZALO_ZNS_WEBHOOK_URL:}
-      access-token: ${ZALO_ZNS_ACCESS_TOKEN:}
-      template-id: ${ZALO_ZNS_TEMPLATE_ID:}
+  notification:
+    enabled: ${NOTIFICATION_ENABLED:false}
+    sms-enabled: ${SMS_ENABLED:false}
+    email-fallback-enabled: ${EMAIL_FALLBACK_ENABLED:false}
+    email-daily-tenant-limit: ${EMAIL_FALLBACK_TENANT_DAILY_LIMIT:10}
+    email-daily-global-limit: ${EMAIL_FALLBACK_GLOBAL_DAILY_LIMIT:100}
+    provider: ${SMS_PROVIDER:twilio}
+    account-sid: ${SMS_TWILIO_ACCOUNT_SID:}
+    api-key: ${SMS_TWILIO_API_KEY:}
+    api-secret: ${SMS_TWILIO_API_SECRET:}
+    brandname: ${SMS_BRANDNAME:}

@@ -1,0 +1,147 @@
+/* EduNest Signature */
+.ax-page-head h1 {
+    font-family: var(--signature-display); letter-spacing: -.028em; font-weight: 600; text-wrap: balance;
+}
+.ax-sidebar {
+    background: var(--ax-rail); color: var(--ax-rail-text); border-color: #293A55; --ax-focus: #B5C4FF;
+}
+.ax-sidebar .brand { color: #fff; }
+.ax-sidebar .ax-nav-link:hover { background: #21314A; color: #fff; }
+.ax-shell .ax-sidebar .ax-nav-link.is-active { background: var(--ax-primary); color: #fff; }
+.ax-sidebar .ax-nav-link.is-active > svg { color: #fff; }
+.ax-sidebar .ax-sidebar-foot, .ax-sidebar .ax-tenant { border-color: #34445D; }
+.ax-sidebar .ax-tenant { background: #21314A; color: #F0F3FA; }
+.ax-sidebar .ax-sidebar-foot .ax-icon-btn:hover:not(:disabled) { background: #21314A; color: #fff; }
+.ax-sidebar .ax-nav-title { padding-block: 4px; }
+.ax-sidebar .brand img { border-radius: 6px; }
+.ax-header, .ax-card, .card { box-shadow: none; }
+.ax-page-head { align-items: end; }
+.ax-content, .ax-card, .signature-panel { overflow-wrap: anywhere; }
+.ax-content input[type="date"], .ax-content input[type="time"], .signature-drawer input { width: 100%; }
+.ax-content .ax-table :is(th, td) { font-variant-numeric: tabular-nums; }
+.ax-content .ax-table th { background: #F2F1EC; }
+.signature-action-desk { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-block-end: 22px; padding: 16px; border: 1px solid var(--ax-line); border-left: 3px solid var(--ax-primary); border-radius: var(--ax-radius); background: white; }
+.signature-action-desk h2 { margin-block-end: 4px; }
+.signature-action-desk p { font-size: 13px; color: var(--ax-text-sub); }
+.signature-action-desk-links { display: flex; gap: 7px; flex-wrap: wrap; }
+
+.signature-calendar-toolbar { margin-block-end: 16px; }
+.signature-calendar-toolbar .ax-filter-grid { padding-block-end: 4px; }
+@media (min-width: 1050px) {
+    .signature-calendar-toolbar .ax-filter-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.signature-calendar-legend { border-top: 1px solid var(--ax-line); padding: 9px clamp(12px, 2vw, 18px); display: flex; align-items: center; gap: 10px 15px; flex-wrap: wrap; font-size: 12px; }
+.signature-calendar-legend > span { display: inline-flex; gap: 6px; align-items: center; }
+.signature-calendar-legend i { width: 8px; height: 8px; border: 1px solid var(--ax-control); border-radius: 50%; background: #fff; }
+.signature-calendar-legend > span:nth-child(2) i { border-color: var(--ax-primary); background: var(--ax-primary-soft); }
+.signature-calendar-legend > span:nth-child(3) i { border-color: #A52323; background: #FFEDEA; }
+.signature-calendar-legend > button { margin-inline-start: auto; color: #763300; background: #FFEDE5; border-color: #E6B69F; }
+.signature-calendar .ax-period-controls .ax-icon-btn { border: 1px solid var(--ax-line); }
+.signature-calendar .ax-week-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.signature-calendar :is(.ax-week-grid, .ax-month-list) { border: 1px solid var(--ax-line); border-radius: var(--ax-radius); background: #fff; overflow: hidden; }
+.signature-calendar .signature-day-view { grid-template-columns: 1fr; }
+.signature-time-rail { display: none; }
+.signature-day-view .ax-calendar-day:not(.is-selected) { display: none; }
+.signature-calendar .ax-calendar-day { border-inline-start: 0; }
+.signature-calendar .signature-week-view .ax-calendar-day + .ax-calendar-day { border-inline-start: 1px solid var(--ax-line); }
+.signature-calendar .ax-calendar-day header { background: #F2F1EC; }
+.signature-calendar .ax-calendar-day header.is-today { background: var(--ax-primary-soft); }
+.signature-calendar .ax-calendar-day header .ax-icon-btn { flex: 0 0 auto; }
+.signature-calendar .ax-day-sessions { padding: 5px; min-height: 180px; }
+.signature-calendar :is(.signature-day-view, .ax-month-list) .ax-day-sessions { min-height: 0; }
+.signature-session.ax-session { background: #fff; border: 1px solid var(--ax-line); padding: 7px; }
+.signature-session.ax-session.is-makeup { border-color: var(--ax-primary); background: #F5F6FF; }
+.signature-session.ax-session.is-cancelled { border-color: #E5ACAC; background: #FFF9F7; }
+.signature-session .ax-badge { white-space: normal; justify-self: start; }
+.signature-session-open { border: 0; background: transparent; color: inherit; text-align: start; display: grid; gap: 4px; padding: 0; line-height: 1.4; width: 100%; }
+.signature-session-open:hover strong { color: var(--ax-primary-hover); text-decoration: underline; }
+.signature-session-open > span { font-variant-numeric: tabular-nums; font-size: 11px; font-weight: 600; }
+.signature-day-nav { display: none; }
+.signature-day-nav.is-always { display: grid; }
+.signature-day-nav { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin-bottom: 12px; }
+.signature-day-nav button { color: var(--ax-text); background: #fff; border: 1px solid var(--ax-line); border-radius: 8px; min-height: 48px; display: grid; place-content: center; justify-items: center; padding: 2px; }
+.signature-day-nav button[aria-pressed="true"] { background: var(--ax-primary); color: #fff; border-color: var(--ax-primary); }
+.signature-rule-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); align-items: start; gap: clamp(12px, 2vw, 24px); }
+.signature-panel { padding: clamp(12px, 2vw, 24px); }
+.signature-panel h2 { margin-bottom: 14px; }
+.signature-panel .ax-flow-form { padding: 0; }
+.signature-panel .field, .signature-drawer .field { margin: 0; }
+.signature-panel .ax-form-grid, .signature-drawer .ax-form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.signature-fieldset { border: 0; min-inline-size: 0; padding: 0; margin: 0; }
+.signature-fieldset legend { font-weight: 600; padding: 0 0 8px; }
+.signature-slot { display: grid; grid-template-columns: minmax(64px, .7fr) repeat(2, minmax(0, 1fr)); align-items: end; gap: 8px; margin-top: 10px; }
+.signature-slot > strong { align-self: center; font-size: 12px; }
+.signature-preview-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.signature-preview-stats > div { border: 1px solid var(--ax-line); border-radius: 7px; background: #F2F1EC; padding: 8px; font-size: 12px; }
+.signature-preview-stats > div + div { background: #FFEDE5; border-color: #E6B69F; }
+.signature-preview-stats strong { display: block; font-size: 19px; }
+.signature-preview-list { list-style: none; margin: 0; padding: 0; max-height: 370px; overflow-y: auto; border: 1px solid var(--ax-line); border-radius: 8px; }
+.signature-preview-list li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 8px; padding: 9px; }
+.signature-preview-list li + li { border-top: 1px solid var(--ax-line); }
+.signature-preview-list small, .signature-queue small { display: block; color: var(--ax-muted); }
+.signature-callout, .signature-session-facts { padding: 11px; border: 1px solid var(--ax-line); border-radius: 8px; background: #F6F5F0; }
+.signature-callout { display: flex; align-items: flex-start; gap: 8px; }
+.signature-callout > svg { flex: none; margin-top: 3px; }
+.signature-drawer.ax-work-dialog { margin: 0 0 0 auto; inset: 0 0 0 auto; width: min(100%, 472px); height: 100dvh; max-height: 100dvh; border-radius: 0; }
+.signature-drawer > .ax-flow-form { padding-block-end: 18px; }
+.signature-drawer .ax-flow-form .ax-flow-form { padding-inline: 0; }
+.signature-drawer .ax-dialog-actions { padding-inline: 0; }
+.signature-session-facts, .signature-session-actions { display: grid; gap: 8px; }
+.signature-session-facts .ax-badge { justify-self: start; white-space: normal; }
+.signature-danger { background: #B91C1C; color: #fff; }
+.signature-danger:hover:not(:disabled) { background: #991B1B; }
+.signature-queue { padding: 0; margin: 12px 0 0; list-style: none; border-top: 1px solid var(--ax-line); }
+.signature-queue li { display: grid; grid-template-columns: 1.2fr 1fr auto auto; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--ax-line); }
+.signature-queue .ax-badge { white-space: normal; justify-self: start; }
+.signature-fee-period { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)) auto; align-items: end; gap: 10px; margin-block: 0 18px; }
+.signature-fee-period .field { margin: 0; }
+.signature-fee-badges { display: flex; flex-wrap: wrap; gap: 5px; }
+.signature-fee-totals { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; margin: 10px 0; }
+.signature-fee-totals dt, .signature-fee-history small { color: var(--ax-muted); font-size: 12px; display: block; }
+.signature-fee-totals dd { font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.signature-fee-history { list-style: none; margin: 10px 0; padding: 0; }
+.signature-fee-history li { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px 0; border-bottom: 1px solid var(--ax-line); overflow-wrap: anywhere; }
+.signature-receipt { background: #fff; border: 1px solid var(--ax-line); border-radius: var(--ax-radius); padding: 14px; }
+.signature-receipt h3 { font-family: var(--signature-display); font-size: 25px; }
+@media (max-width: 620px) { .signature-fee-period { grid-template-columns: minmax(0,1fr); } }
+@media print {
+    body:has(.signature-receipt) * { visibility: hidden; }
+    body:has(.signature-receipt) dialog { position: absolute; inset: 0; height: auto; max-height: none; width: 100%; max-width: none; overflow: visible; border: 0; margin: 0; }
+    body:has(.signature-receipt) dialog::backdrop { background: none; }
+    .signature-receipt, .signature-receipt * { visibility: visible !important; }
+    .signature-receipt { position: absolute; top: 0; left: 0; width: 100%; }
+}
+
+@media (max-width: 1100px) {
+    .signature-calendar .ax-week-grid .ax-calendar-day header { padding-inline: 5px; }
+}
+@media (min-width: 901px) {
+    .signature-calendar .signature-week-view { grid-template-columns: 54px repeat(7, minmax(0, 1fr)); }
+    .signature-week-view :is(.signature-time-rail, .ax-calendar-day) { display: grid; grid-row: span 4; grid-template-rows: subgrid; }
+    .signature-week-view .signature-time-rail { background: #F2F1EC; border-inline-end: 1px solid var(--ax-line); }
+    .signature-time-rail > span { display: grid; align-content: center; padding-inline: 5px; font-size: 11px; font-weight: 600; }
+    .signature-calendar .signature-week-view .ax-day-sessions { min-height: 92px; }
+    .signature-week-view :is(.ax-day-sessions + .ax-day-sessions, .signature-time-rail > span:nth-child(n+2)) { border-top: 1px solid var(--ax-line); }
+}
+@media (max-width: 950px) {
+    .signature-rule-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 900px) {
+    .signature-day-nav { display: grid; }
+    .signature-calendar .ax-week-grid { grid-template-columns: minmax(0, 1fr); }
+    .signature-week-view .ax-calendar-day:not(.is-selected) { display: none; }
+    .signature-calendar .signature-week-view .ax-calendar-day + .ax-calendar-day { border-inline-start: 0; }
+    .signature-calendar .ax-day-sessions { min-height: 0; padding: 9px; }
+    .signature-week-view .ax-day-sessions[data-empty="true"]:not(:has(.ax-calendar-empty)) { display: none; }
+    .signature-queue li { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 460px) {
+    .signature-calendar .ax-page-head .ax-page-actions, .signature-calendar .ax-page-head .ax-actions { width: 100%; }
+    .signature-queue li { grid-template-columns: minmax(0, 1fr); }
+    .signature-slot { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .signature-slot > strong { grid-column: 1 / -1; }
+    .signature-calendar-legend > button { margin-inline-start: 0; }
+    .signature-drawer > .ax-flow-form { padding-inline: 14px; }
+    .signature-drawer .ax-btn { min-height: 44px; }
+}
+

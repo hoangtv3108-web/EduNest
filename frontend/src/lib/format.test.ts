@@ -4,6 +4,7 @@ import { addDays, daysUntil, formatDate, formatDateTime, formatVND, rutGonId, to
 describe('format', () => {
     it('định dạng tiền VND theo kiểu Việt Nam', () => {
         expect(formatVND(1_500_000)).toMatch(/^1\.500\.000\s?₫$/)
+        expect(formatVND(125000.25)).toMatch(/^125\.000,25\s?₫$/)
         expect(formatVND(0)).toMatch(/^0\s?₫$/)
     })
 

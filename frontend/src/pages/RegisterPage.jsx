@@ -28,6 +28,10 @@ function messageForStatus(err) {
             return 'Email này đã được đăng ký'
         case 400:
             return 'Thông tin chưa hợp lệ, vui lòng kiểm tra lại'
+        case 403:
+            return 'Đăng ký qua mạng này đang bị hạn chế. Vui lòng liên hệ quản trị viên EduNest.'
+        case 429:
+            return 'Có quá nhiều lượt đăng ký. Vui lòng đợi vài phút rồi thử lại.'
         case 0:
             return 'Không kết nối được máy chủ'
         default:
@@ -80,7 +84,7 @@ export default function RegisterPage() {
         } catch {
             navigate('/login', {
                 replace: true,
-                state: { message: 'Đăng ký thành công. Vui lòng đăng nhập.' },
+                state: { message: 'Đăng ký thành công. Hãy đăng nhập để xác minh email và truy cập trung tâm.' },
             })
         }
     }
@@ -98,7 +102,7 @@ export default function RegisterPage() {
             <form onSubmit={onSubmit} noValidate>
                 <Field label="Tên trung tâm" value={form.tenTrungTam} onChange={set('tenTrungTam')} error={errors.tenTrungTam} />
                 <Field label="Họ và tên quản trị" autoComplete="name" value={form.hoTenQuanTri} onChange={set('hoTenQuanTri')} error={errors.hoTenQuanTri} />
-                <Field label="Email (dùng để đăng nhập)" type="email" autoComplete="username" value={form.emailQuanTri} onChange={set('emailQuanTri')} error={errors.emailQuanTri} />
+                <Field label="Email (dùng để đăng nhập)" type="email" autoComplete="username" autoCapitalize="none" spellCheck={false} value={form.emailQuanTri} onChange={set('emailQuanTri')} error={errors.emailQuanTri} />
                 <Field label="Mật khẩu" type="password" autoComplete="new-password" value={form.matKhau} onChange={set('matKhau')} error={errors.matKhau} />
                 <Field label="Nhập lại mật khẩu" type="password" autoComplete="new-password" value={form.nhapLai} onChange={set('nhapLai')} error={errors.nhapLai} />
                 {serverError && <p className="form-error" role="alert">{serverError}</p>}

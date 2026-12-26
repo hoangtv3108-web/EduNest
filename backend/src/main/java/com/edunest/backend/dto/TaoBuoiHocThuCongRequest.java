@@ -1,6 +1,8 @@
 package com.edunest.backend.dto;
 
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Max;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.UUID;
@@ -16,6 +18,8 @@ public class TaoBuoiHocThuCongRequest {
     @NotNull(message = "Giờ bắt đầu không được để trống")
     private LocalTime gioBatDau;
 
+    @Min(1)
+    @Max(1439)
     private Integer thoiLuongPhut = 90;
     private LocalTime gioKetThuc;
 

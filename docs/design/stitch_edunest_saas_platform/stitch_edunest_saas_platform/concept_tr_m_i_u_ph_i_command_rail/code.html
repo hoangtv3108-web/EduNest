@@ -1,0 +1,398 @@
+<!DOCTYPE html><html lang="vi"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EduNest — Trạm Điều phối (Command Rail)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: '#14284B',
+            'navy-rail': '#041B3D',
+            cobalt: '#1B51D0',
+            'cobalt-tint': '#EDF0FF',
+            canvas: '#F9F9FF',
+            surface: '#FFFFFF',
+            'surface-muted': '#F1F3FC',
+            ink: '#181C22',
+            'ink-muted': '#5B5E66',
+            border: '#E0E2EB',
+            amber: '#7A5229',
+            'amber-tint': '#FFEEE1',
+            crimson: '#BA1A1A',
+            'crimson-tint': '#FFDAD6',
+          },
+          fontFamily: {
+            headline: ['"Be Vietnam Pro"', 'sans-serif'],
+            body: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"Spline Sans Mono"', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="bg-canvas text-ink font-body antialiased min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+  <div class="min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Fixed 240px Navy Left Sidebar Rail -->
+    <aside class="w-60 shrink-0 bg-navy-rail text-white min-h-[1024px] flex flex-col justify-between border-r border-navy" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div>
+        <!-- Brand & Multi-Tenant Branch Switcher -->
+        <div class="px-4 py-4 border-b border-white/10">
+          <div class="flex items-center gap-2.5 mb-3">
+            <div class="w-7 h-7 rounded bg-cobalt flex items-center justify-center font-headline font-bold text-sm">E</div>
+            <span class="font-headline font-bold text-base tracking-tight">EduNest</span>
+            <span class="ml-auto text-[10px] font-mono uppercase px-1.5 py-0.5 bg-white/10 rounded text-white/80">SaaS</span>
+          </div>
+          <button type="button" class="w-full flex items-center justify-between px-2.5 py-2 rounded bg-white/5 hover:bg-white/10 text-left transition-colors">
+            <div class="min-w-0">
+              <div class="text-xs font-semibold truncate">Anh ngữ Minh Trí</div>
+              <div class="text-[11px] text-white/60 truncate">Cơ sở Quận 3</div>
+            </div>
+            <span class="material-symbols-outlined text-[16px] text-white/70">unfold_more</span>
+          </button>
+        </div>
+
+        <!-- Grouped Operational Navigation -->
+        <nav class="px-3 py-4 flex flex-col gap-5 text-[13px]" aria-label="Menu điều hướng">
+          <div>
+            <div class="px-2.5 mb-1.5 text-[10px] font-mono uppercase tracking-wider text-white/65">Vận hành</div>
+            <ul class="flex flex-col gap-0.5">
+              <li>
+                <a href="#" class="flex items-center gap-2.5 px-2.5 py-2 rounded bg-cobalt text-white font-medium">
+                  <span class="material-symbols-outlined text-[18px]">dashboard</span>
+                  <span>Tổng quan</span>
+                </a>
+              </li>
+              <li>
+                <a href="#" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-white/75 hover:bg-white/10 hover:text-white transition-colors">
+                  <span class="material-symbols-outlined text-[18px]">calendar_month</span>
+                  <span>Lịch học tuần</span>
+                </a>
+              </li>
+              <li>
+                <a href="#" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-white/75 hover:bg-white/10 hover:text-white transition-colors">
+                  <span class="material-symbols-outlined text-[18px]">fact_check</span>
+                  <span>Điểm danh</span>
+                </a>
+              </li>
+              <li>
+                <a href="#" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-white/75 hover:bg-white/10 hover:text-white transition-colors">
+                  <span class="material-symbols-outlined text-[18px]">class</span>
+                  <span>Lớp học</span>
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <div class="px-2.5 mb-1.5 text-[10px] font-mono uppercase tracking-wider text-white/65">Con người</div>
+            <ul class="flex flex-col gap-0.5">
+              <li>
+                <a href="#" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-white/75 hover:bg-white/10 hover:text-white transition-colors">
+                  <span class="material-symbols-outlined text-[18px]">school</span>
+                  <span>Học viên</span>
+                </a>
+              </li>
+              <li>
+                <a href="#" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-white/75 hover:bg-white/10 hover:text-white transition-colors">
+                  <span class="material-symbols-outlined text-[18px]">person</span>
+                  <span>Giáo viên</span>
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <div class="px-2.5 mb-1.5 text-[10px] font-mono uppercase tracking-wider text-white/65">Tài chính &amp; Nhắc phí</div>
+            <ul class="flex flex-col gap-0.5">
+              <li>
+                <a href="#" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-white/75 hover:bg-white/10 hover:text-white transition-colors">
+                  <span class="material-symbols-outlined text-[18px]">payments</span>
+                  <span>Quản lý học phí</span>
+                </a>
+              </li>
+              <li>
+                <a href="#" class="flex items-center justify-between px-2.5 py-2 rounded text-white/75 hover:bg-white/10 hover:text-white transition-colors">
+                  <span class="flex items-center gap-2.5">
+                    <span class="material-symbols-outlined text-[18px]">warning</span>
+                    <span>Công nợ quá hạn</span>
+                  </span>
+                  <span class="text-[11px] font-mono px-1.5 py-0.5 bg-crimson text-white rounded">11</span>
+                </a>
+              </li>
+              <li>
+                <a href="#" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-white/75 hover:bg-white/10 hover:text-white transition-colors">
+                  <span class="material-symbols-outlined text-[18px]">notifications_active</span>
+                  <span>Nhắc học phí</span>
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <div class="px-2.5 mb-1.5 text-[10px] font-mono uppercase tracking-wider text-white/65">Hệ thống</div>
+            <ul class="flex flex-col gap-0.5">
+              <li>
+                <a href="#" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-white/75 hover:bg-white/10 hover:text-white transition-colors">
+                  <span class="material-symbols-outlined text-[18px]">bar_chart</span>
+                  <span>Báo cáo</span>
+                </a>
+              </li>
+              <li>
+                <a href="#" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-white/75 hover:bg-white/10 hover:text-white transition-colors">
+                  <span class="material-symbols-outlined text-[18px]">settings</span>
+                  <span>Cài đặt trung tâm</span>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </nav>
+      </div>
+
+      <div class="p-3 border-t border-white/10 flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded bg-cobalt/80 text-white text-xs font-bold flex items-center justify-center">MA</div>
+        <div class="min-w-0">
+          <div class="text-xs font-semibold truncate">Nguyễn Minh Anh</div>
+          <div class="text-[11px] text-white/60 truncate">Admin · Cơ sở Q3</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Cockpit Workspace -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Command Bar -->
+      <header class="h-14 bg-surface border-b border-border px-6 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3 flex-1 max-w-md">
+          <div class="relative w-full">
+            <span class="material-symbols-outlined text-[18px] text-ink-muted absolute left-3 top-1/2 -translate-y-1/2">search</span>
+            <input type="text" placeholder="Tìm nhanh học viên, lớp học, hóa đơn..." class="w-full pl-9 pr-14 py-1.5 text-xs bg-surface-muted border border-border rounded text-ink placeholder:text-ink-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-cobalt focus:border-cobalt">
+            <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] font-mono text-ink-muted border border-border bg-surface px-1.5 py-0.5 rounded">⌘K</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <button type="button" class="px-3 py-1.5 text-xs font-medium text-navy bg-surface border border-border hover:bg-surface-muted rounded transition-colors flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[16px]">send</span>
+            <span>Nhắc học phí</span>
+          </button>
+          <button type="button" class="px-3.5 py-1.5 text-xs font-semibold text-white bg-cobalt hover:bg-navy rounded transition-colors flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[16px]">add</span>
+            <span>Tạo buổi học</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Cockpit Content -->
+      <main class="p-6 flex flex-col gap-5">
+        <!-- Title + Period -->
+        <div class="flex items-center justify-between">
+          <div>
+            <h1 class="font-headline text-xl font-bold text-navy">Tổng quan vận hành</h1>
+            <p class="text-xs text-ink-muted">Thứ Tư, 23/12/2026 · Dữ liệu đồng bộ trực tiếp</p>
+          </div>
+          <div class="flex items-center gap-2 text-xs">
+            <span class="px-2.5 py-1 bg-surface border border-border rounded font-medium text-ink">Tuần này (21/12 – 27/12)</span>
+          </div>
+        </div>
+
+        <!-- Top 3-Column Metric Bar -->
+        <section class="grid grid-cols-3 gap-4">
+          <div class="bg-surface border border-border rounded p-4 flex items-center justify-between">
+            <div>
+              <div class="text-xs font-medium text-ink-muted">Doanh thu đã thu (Tháng 12)</div>
+              <div class="font-headline text-2xl font-bold text-navy mt-1 tabular-nums">248.500.000 ₫</div>
+              <div class="text-[11px] font-mono text-cobalt mt-1">88,8% chỉ tiêu tháng</div>
+            </div>
+            <div class="w-10 h-10 rounded bg-cobalt-tint text-cobalt flex items-center justify-center">
+              <span class="material-symbols-outlined text-[22px]">account_balance_wallet</span>
+            </div>
+          </div>
+          <div class="bg-surface border border-border rounded p-4 flex items-center justify-between">
+            <div>
+              <div class="text-xs font-medium text-ink-muted">Học phí quá hạn</div>
+              <div class="font-headline text-2xl font-bold text-crimson mt-1 tabular-nums">31.200.000 ₫</div>
+              <div class="text-[11px] font-mono text-crimson mt-1">11 học viên · 6 quá hạn &gt;7 ngày</div>
+            </div>
+            <div class="w-10 h-10 rounded bg-crimson-tint text-crimson flex items-center justify-center">
+              <span class="material-symbols-outlined text-[22px]">receipt_long</span>
+            </div>
+          </div>
+          <div class="bg-surface border border-border rounded p-4 flex items-center justify-between">
+            <div>
+              <div class="text-xs font-medium text-ink-muted">Chuyên cần &amp; Sĩ số</div>
+              <div class="font-headline text-2xl font-bold text-navy mt-1 tabular-nums">94,2% <span class="text-sm font-normal text-ink-muted">/ 184 HV</span></div>
+              <div class="text-[11px] font-mono text-ink-muted mt-1">14 lớp đang hoạt động</div>
+            </div>
+            <div class="w-10 h-10 rounded bg-surface-muted text-navy flex items-center justify-center">
+              <span class="material-symbols-outlined text-[22px]">groups</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Middle 7 / 5 Analytical Split -->
+        <section class="grid grid-cols-12 gap-4">
+          <div class="col-span-7 bg-surface border border-border rounded p-4">
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <h2 class="font-headline text-sm font-bold text-navy">Dòng tiền học phí theo tuần</h2>
+                <p class="text-[11px] text-ink-muted">Thực thu vs. Dự kiến (Triệu VNĐ)</p>
+              </div>
+              <span class="text-[11px] font-mono text-cobalt bg-cobalt-tint px-2 py-0.5 rounded">+14,2% so với tháng trước</span>
+            </div>
+            <svg viewBox="0 0 540 165" class="w-full h-40" role="img" aria-label="Biểu đồ dòng tiền theo tuần">
+              <line x1="35" y1="20" x2="520" y2="20" stroke="#E0E2EB" stroke-dasharray="3,3"></line>
+              <line x1="35" y1="60" x2="520" y2="60" stroke="#E0E2EB" stroke-dasharray="3,3"></line>
+              <line x1="35" y1="100" x2="520" y2="100" stroke="#E0E2EB" stroke-dasharray="3,3"></line>
+              <line x1="35" y1="135" x2="520" y2="135" stroke="#E0E2EB"></line>
+              <text x="28" y="24" text-anchor="end" fill="#5B5E66" font-size="10" font-family="Spline Sans Mono">80</text>
+              <text x="28" y="64" text-anchor="end" fill="#5B5E66" font-size="10" font-family="Spline Sans Mono">50</text>
+              <text x="28" y="104" text-anchor="end" fill="#5B5E66" font-size="10" font-family="Spline Sans Mono">25</text>
+              <!-- Polyline + Bars -->
+              <rect x="65" y="48" width="44" height="87" rx="2" fill="#1B51D0"></rect>
+              <rect x="175" y="34" width="44" height="101" rx="2" fill="#1B51D0"></rect>
+              <rect x="285" y="58" width="44" height="77" rx="2" fill="#1B51D0"></rect>
+              <rect x="395" y="28" width="44" height="107" rx="2" fill="#14284B"></rect>
+              <text x="87" y="152" text-anchor="middle" fill="#5B5E66" font-size="11">Tuần 1</text>
+              <text x="197" y="152" text-anchor="middle" fill="#5B5E66" font-size="11">Tuần 2</text>
+              <text x="307" y="152" text-anchor="middle" fill="#5B5E66" font-size="11">Tuần 3</text>
+              <text x="417" y="152" text-anchor="middle" fill="#14284B" font-weight="600" font-size="11">Tuần 4</text>
+            </svg>
+          </div>
+
+          <div class="col-span-5 bg-surface border border-border rounded p-4 flex flex-col justify-between">
+            <div>
+              <h2 class="font-headline text-sm font-bold text-navy">Chuyên cần theo chương trình</h2>
+              <p class="text-[11px] text-ink-muted mb-4">Tỷ lệ có mặt trung bình 7 ngày qua</p>
+              <div class="flex flex-col gap-3.5">
+                <div>
+                  <div class="flex justify-between text-xs mb-1">
+                    <span class="font-medium text-ink">IELTS &amp; Giao tiếp</span>
+                    <span class="font-mono text-navy tabular-nums">96,4%</span>
+                  </div>
+                  <div class="w-full h-2 bg-surface-muted rounded overflow-hidden">
+                    <div class="h-full bg-cobalt" style="width: 96.4%"></div>
+                  </div>
+                </div>
+                <div>
+                  <div class="flex justify-between text-xs mb-1">
+                    <span class="font-medium text-ink">Toán Bồi dưỡng &amp; Luyện thi</span>
+                    <span class="font-mono text-navy tabular-nums">93,8%</span>
+                  </div>
+                  <div class="w-full h-2 bg-surface-muted rounded overflow-hidden">
+                    <div class="h-full bg-navy" style="width: 93.8%"></div>
+                  </div>
+                </div>
+                <div>
+                  <div class="flex justify-between text-xs mb-1">
+                    <span class="font-medium text-ink">STEM &amp; Lập trình Robotics</span>
+                    <span class="font-mono text-navy tabular-nums">91,2%</span>
+                  </div>
+                  <div class="w-full h-2 bg-surface-muted rounded overflow-hidden">
+                    <div class="h-full bg-amber" style="width: 91.2%"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="pt-3 border-t border-border flex items-center justify-between text-xs">
+              <span class="text-ink-muted">Học viên vắng ≥2 buổi</span>
+              <a href="#" class="font-semibold text-cobalt hover:underline">Xem 5 học viên →</a>
+            </div>
+          </div>
+        </section>
+
+        <!-- Bottom 6 / 6 Operational Lists -->
+        <section class="grid grid-cols-12 gap-4">
+          <div class="col-span-6 bg-surface border border-border rounded p-4">
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="font-headline text-sm font-bold text-navy">Ca học đang diễn ra &amp; Sắp tới</h2>
+              <a href="#" class="text-xs font-medium text-cobalt hover:underline">Mở lịch tuần</a>
+            </div>
+            <div class="divide-y divide-border text-xs">
+              <div class="py-2.5 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                  <span class="font-mono text-cobalt font-semibold tabular-nums">17:45</span>
+                  <div>
+                    <div class="font-semibold text-ink">IELTS Foundation 5.5 · Phòng 302</div>
+                    <div class="text-[11px] text-ink-muted">Cô Vũ Ngọc Linh · 15/16 học viên</div>
+                  </div>
+                </div>
+                <button type="button" class="px-2.5 py-1 bg-cobalt text-white rounded text-[11px] font-medium hover:bg-navy">Điểm danh</button>
+              </div>
+              <div class="py-2.5 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                  <span class="font-mono text-ink-muted tabular-nums">18:00</span>
+                  <div>
+                    <div class="font-semibold text-ink">Luyện thi Toán 9 Chuyên · Phòng 202</div>
+                    <div class="text-[11px] text-ink-muted">Thầy Trần Quốc Bảo · 18 học viên</div>
+                  </div>
+                </div>
+                <span class="px-2 py-0.5 bg-amber-tint text-amber rounded text-[11px] font-medium">Sắp bắt đầu</span>
+              </div>
+              <div class="py-2.5 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                  <span class="font-mono text-ink-muted tabular-nums">19:30</span>
+                  <div>
+                    <div class="font-semibold text-ink">Python &amp; Robotics · Lab 01</div>
+                    <div class="text-[11px] text-ink-muted">Thầy Đỗ Quang Huy · 12 học viên</div>
+                  </div>
+                </div>
+                <span class="px-2 py-0.5 bg-surface-muted text-ink-muted rounded text-[11px] font-medium">19:30</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-span-6 bg-surface border border-border rounded p-4">
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="font-headline text-sm font-bold text-navy">Công nợ cần nhắc phí ngay</h2>
+              <a href="#" class="text-xs font-medium text-cobalt hover:underline">Quản lý nhắc phí</a>
+            </div>
+            <div class="divide-y divide-border text-xs">
+              <div class="py-2.5 flex items-center justify-between">
+                <div>
+                  <div class="font-semibold text-ink">Nguyễn Gia Bảo <span class="font-mono text-[11px] text-ink-muted">· IELTS-55</span></div>
+                  <div class="text-[11px] text-crimson">Quá hạn 12 ngày · PH: Chị Hương (0903...)</div>
+                </div>
+                <div class="flex items-center gap-3">
+                  <span class="font-mono font-semibold text-crimson tabular-nums">3.600.000 ₫</span>
+                  <button type="button" class="px-2 py-1 border border-border rounded hover:bg-surface-muted text-navy font-medium">Nhắc phí</button>
+                </div>
+              </div>
+              <div class="py-2.5 flex items-center justify-between">
+                <div>
+                  <div class="font-semibold text-ink">Trần Khánh Vy <span class="font-mono text-[11px] text-ink-muted">· TOAN-9C</span></div>
+                  <div class="text-[11px] text-crimson">Quá hạn 9 ngày · PH: Anh Tuấn (0918...)</div>
+                </div>
+                <div class="flex items-center gap-3">
+                  <span class="font-mono font-semibold text-crimson tabular-nums">2.800.000 ₫</span>
+                  <button type="button" class="px-2 py-1 border border-border rounded hover:bg-surface-muted text-navy font-medium">Nhắc phí</button>
+                </div>
+              </div>
+              <div class="py-2.5 flex items-center justify-between">
+                <div>
+                  <div class="font-semibold text-ink">Lê Minh Khôi <span class="font-mono text-[11px] text-ink-muted">· ENG-MOV2</span></div>
+                  <div class="text-[11px] text-amber">Quá hạn 7 ngày · PH: Chị Lan (0982...)</div>
+                </div>
+                <div class="flex items-center gap-3">
+                  <span class="font-mono font-semibold text-navy tabular-nums">2.400.000 ₫</span>
+                  <button type="button" class="px-2 py-1 border border-border rounded hover:bg-surface-muted text-navy font-medium">Nhắc phí</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+
+</body></html>

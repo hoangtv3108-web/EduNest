@@ -1,11 +1,21 @@
+# OAuth callback query contains an authorization code and state.
+map $request_uri $edunest_log_request {
+  default 1;
+  ~^/auth/callback(?:[?]|$) 0;
+}
+
+log_format edunest '$time_iso8601 $request_id $request_method $uri $status $body_bytes_sent $request_time';
+
 # Dùng cho môi trường thật, đứng sau Caddy (Caddy lo HTTPS). ${AUTH_DOMAIN} được nginx thay vào lúc khởi động.
 limit_req_zone $binary_remote_addr zone=dangky:10m rate=3r/m;
+limit_req_zone $server_port zone=dangky_toan_he_thong:1m rate=1r/m;
 limit_req_zone $binary_remote_addr zone=api:10m rate=30r/s;
 limit_req_status 429;
 
 server {
   listen 80;
   server_tokens off;
+  access_log /var/log/nginx/access.log edunest if=$edunest_log_request;
   client_max_body_size 3m;
 
   # Lấy IP thật của khách từ X-Forwarded-For do Caddy gửi (Caddy nằm trong mạng Docker nội bộ)
@@ -15,6 +25,7 @@ server {
   real_ip_header X-Forwarded-For;
 
   add_header X-Content-Type-Options "nosniff" always;
+  add_header X-Request-Id $request_id always;
   add_header X-Frame-Options "DENY" always;
   add_header Referrer-Policy "no-referrer" always;
   add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;
@@ -25,11 +36,15 @@ server {
   # Đăng ký trung tâm công khai: tối đa 3 lần/phút/IP (chống tạo hàng loạt tài khoản)
   location = /api/public/tenants {
     limit_req zone=dangky burst=2 nodelay;
+    limit_req zone=dangky_toan_he_thong burst=5 nodelay;
+    client_max_body_size 8k;
     proxy_pass http://backend:8080;
     proxy_set_header Host $host;
     proxy_set_header X-Forwarded-Proto https;
     proxy_set_header X-Forwarded-For $remote_addr;
   }
+
+  location ^~ /api/public/ { return 404; }
 
   location /api/ {
     limit_req zone=api burst=60 nodelay;
@@ -53,6 +68,7 @@ server {
     add_header X-Content-Type-Options "nosniff" always;
     add_header X-Frame-Options "DENY" always;
     add_header Referrer-Policy "no-referrer" always;
+    add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;
     add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://${AUTH_DOMAIN}; form-action 'self' https://${AUTH_DOMAIN}; frame-ancestors 'none'; base-uri 'self'" always;
     try_files $uri /index.html;
   }

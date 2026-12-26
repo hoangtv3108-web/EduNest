@@ -1,0 +1,7 @@
+services:
+  keycloak:
+    environment:
+      JAVA_OPTS_KC_HEAP: -Xms128m -Xmx512m -XX:NativeMemoryTracking=summary -XX:+UnlockDiagnosticVMOptions -XX:+PrintNMTStatistics
+  backend:
+    environment:
+      JAVA_TOOL_OPTIONS: -Duser.timezone=Asia/Ho_Chi_Minh -Xms128m -Xmx384m -XX:NativeMemoryTracking=summary -XX:+UnlockDiagnosticVMOptions -XX:+PrintNMTStatistics

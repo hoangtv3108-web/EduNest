@@ -25,6 +25,9 @@ public class HocVien {
     @Column(name = "ngay_sinh")
     private LocalDate ngaySinh;
 
+    @Column(name = "luu_tru", nullable = false)
+    private boolean luuTru;
+
     @Column(name = "ngay_tao", nullable = false)
     private OffsetDateTime ngayTao = OffsetDateTime.now();
 
@@ -52,6 +55,9 @@ public class HocVien {
 
     public LocalDate getNgaySinh() { return ngaySinh; }
     public void setNgaySinh(LocalDate ngaySinh) { this.ngaySinh = ngaySinh; }
+
+    public boolean isLuuTru() { return luuTru; }
+    public void setLuuTru(boolean luuTru) { this.luuTru = luuTru; }
 
     public OffsetDateTime getNgayTao() { return ngayTao; }
     public void setNgayTao(OffsetDateTime ngayTao) { this.ngayTao = ngayTao; }

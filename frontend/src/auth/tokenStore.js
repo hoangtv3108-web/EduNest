@@ -99,6 +99,7 @@ export async function startLogin({ returnTo = '/app', loginHint } = {}) {
         redirect_uri: redirectUri(),
         response_type: 'code',
         scope: 'openid',
+        ui_locales: 'vi',
         state,
         code_challenge: await challengeFor(verifier),
         code_challenge_method: 'S256',
@@ -158,17 +159,22 @@ export async function getAccessToken() {
         expireSession()
         return null
     }
-    refreshing ??= requestToken({ grant_type: 'refresh_token', refresh_token: tokens.refreshToken })
+    const active = tokens
+    if (refreshing?.session === active) return refreshing.promise
+
+    const pending = requestToken({ grant_type: 'refresh_token', refresh_token: active.refreshToken })
         .then((next) => {
+            if (tokens !== active) return null
             setTokens(next)
             return next.accessToken
         })
         .catch(() => {
-            expireSession()
+            if (tokens === active) expireSession()
             return null
         })
         .finally(() => {
-            refreshing = null
+            if (refreshing?.promise === pending) refreshing = null
         })
-    return refreshing
+    refreshing = { session: active, promise: pending }
+    return pending
 }

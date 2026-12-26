@@ -6,6 +6,7 @@ public final class HanhDongKiemToan {
     public static final String XAC_NHAN_NOP_HOC_PHI = "XAC_NHAN_NOP_HOC_PHI";
     public static final String HUY_XAC_NHAN_NOP_HOC_PHI = "HUY_XAC_NHAN_NOP_HOC_PHI";
     public static final String PHAT_SINH_HOA_DON = "PHAT_SINH_HOA_DON";
+    public static final String SUA_HOC_PHI_MOI_BUOI = "SUA_HOC_PHI_MOI_BUOI";
     public static final String SUA_HOA_DON_HOC_PHI = "SUA_HOA_DON_HOC_PHI";
     public static final String GHI_DIEM_DANH = "GHI_DIEM_DANH";
     public static final String SUA_DIEM_DANH = "SUA_DIEM_DANH";

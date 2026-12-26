@@ -3,6 +3,8 @@ package com.edunest.backend.repository;
 import com.edunest.backend.entity.GhiDanh;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 import java.util.Optional;
@@ -12,6 +14,11 @@ import java.util.UUID;
 public interface GhiDanhRepository extends JpaRepository<GhiDanh, UUID> {
 
     List<GhiDanh> findByLopId(UUID lopId);
+
+    boolean existsByLopId(UUID lopId);
+
+    @Query("select g.lopId from GhiDanh g where g.id = :id")
+    Optional<UUID> findLopIdById(@Param("id") UUID id);
 
     List<GhiDanh> findByLopIdAndTrangThai(UUID lopId, String trangThai);
 

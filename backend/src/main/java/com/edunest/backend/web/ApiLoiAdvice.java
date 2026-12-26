@@ -2,6 +2,7 @@ package com.edunest.backend.web;
 
 import java.util.Map;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -32,6 +33,12 @@ public class ApiLoiAdvice {
     public ResponseEntity<Map<String, String>> handleResponseStatus(ResponseStatusException e) {
         String msg = e.getReason() != null ? e.getReason() : e.getMessage();
         return ResponseEntity.status(e.getStatusCode()).body(Map.of("message", msg));
+    }
+
+    @ExceptionHandler(OptimisticLockingFailureException.class)
+    public ResponseEntity<Map<String, String>> handleConcurrentUpdate() {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(Map.of("message", "Dữ liệu đã được cập nhật. Hãy tải lại trước khi thử lại."));
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)

@@ -1,0 +1,25 @@
+# Optional overlay for a single 4 GiB host. Use with docker-compose.prod.yml.
+services:
+  db:
+    mem_limit: 768m
+    memswap_limit: 768m
+    command: ["postgres", "-c", "shared_buffers=128MB", "-c", "work_mem=4MB", "-c", "maintenance_work_mem=64MB"]
+  keycloak:
+    mem_limit: 1100m
+    memswap_limit: 1100m
+    environment:
+      JAVA_OPTS_KC_HEAP: -Xms128m -Xmx512m
+  backend:
+    mem_limit: 768m
+    memswap_limit: 768m
+    environment:
+      JAVA_TOOL_OPTIONS: -Duser.timezone=Asia/Ho_Chi_Minh -Xms128m -Xmx384m
+  frontend:
+    mem_limit: 128m
+    memswap_limit: 128m
+  caddy:
+    mem_limit: 128m
+    memswap_limit: 128m
+  backup:
+    mem_limit: 192m
+    memswap_limit: 192m

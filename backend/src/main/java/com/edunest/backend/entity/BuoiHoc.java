@@ -7,9 +7,7 @@ import java.time.OffsetDateTime;
 import java.util.UUID;
 
 @Entity
-@Table(name = "buoi_hoc", uniqueConstraints = {
-    @UniqueConstraint(name = "uq_buoi_hoc_lop_ngay_gio", columnNames = {"lop_id", "ngay_hoc", "gio_bat_dau"})
-})
+@Table(name = "buoi_hoc")
 public class BuoiHoc {
 
     @Id
@@ -33,6 +31,16 @@ public class BuoiHoc {
 
     @Column(name = "ngay_tao", nullable = false)
     private OffsetDateTime ngayTao = OffsetDateTime.now();
+
+    @Column(name = "trang_thai", insertable = false, updatable = false)
+    private String trangThai = "ACTIVE";
+
+    @Column(name = "buoi_goc_id", insertable = false, updatable = false)
+    private UUID buoiGocId;
+
+    public String getTrangThai() { return trangThai; }
+    public UUID getBuoiGocId() { return buoiGocId; }
+    public boolean coTheDiemDanh() { return "ACTIVE".equals(trangThai); }
 
     public BuoiHoc() {}
 

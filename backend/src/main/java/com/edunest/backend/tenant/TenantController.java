@@ -2,6 +2,8 @@ package com.edunest.backend.tenant;
 
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -31,8 +33,8 @@ public class TenantController {
 
     /** Cần token. Không có WHERE nhưng chỉ trả trung tâm của người gọi, nhờ RLS. */
     @GetMapping("/tenant/current")
-    public TenantInfo trungTamHienTai() {
-        return repository.timTrungTamHienTai()
+    public TenantInfo trungTamHienTai(@AuthenticationPrincipal Jwt jwt) {
+        return repository.timTrungTamHienTai(jwt.getSubject())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy trung tâm"));
     }
 }

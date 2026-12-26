@@ -1,0 +1,34 @@
+{
+	admin off
+	auto_https disable_redirects
+	servers {
+		protocols h1 h2
+		strict_sni_host on
+	}
+}
+
+https://{$APP_DOMAIN} {
+	tls /certificates/{$APP_DOMAIN}.crt /certificates/{$APP_DOMAIN}.key
+	header Strict-Transport-Security "max-age=31536000"
+	@registrationOutsideOperator {
+		path /register /register/* /api/public /api/public/*
+		not remote_ip {$EDUNEST_REGISTRATION_ADMIN_CIDR:127.0.0.1/32}
+		expression `"{$EDUNEST_PUBLIC_REGISTRATION:false}" != "true"`
+	}
+	respond @registrationOutsideOperator "Vui lòng liên hệ quản trị viên EduNest để đăng ký trung tâm." 403
+	encode zstd gzip
+	reverse_proxy frontend:80
+}
+
+https://{$AUTH_DOMAIN} {
+	tls /certificates/{$AUTH_DOMAIN}.crt /certificates/{$AUTH_DOMAIN}.key
+	header Strict-Transport-Security "max-age=31536000"
+	encode zstd gzip
+	@publicRealm path /realms/edunest/.well-known/* /realms/edunest/protocol/* /realms/edunest/login-actions/* /resources/*
+	handle @publicRealm {
+		reverse_proxy keycloak:8080
+	}
+	handle {
+		respond 404
+	}
+}

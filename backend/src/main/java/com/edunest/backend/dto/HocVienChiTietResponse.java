@@ -11,6 +11,7 @@ public class HocVienChiTietResponse {
     private String tenPhuHuynh;
     private String sdtZalo;
     private String email;
+    private boolean luuTru;
 
     public HocVienChiTietResponse() {}
 
@@ -45,5 +46,8 @@ public class HocVienChiTietResponse {
 
     public String getEmail() { return email; }
     public void setEmail(String email) { this.email = email; }
+
+    public boolean isLuuTru() { return luuTru; }
+    public void setLuuTru(boolean luuTru) { this.luuTru = luuTru; }
 }
 

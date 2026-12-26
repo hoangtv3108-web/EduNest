@@ -1,0 +1,10 @@
+BEGIN READ ONLY;
+SELECT set_config('app.tenant_id', :tenant, true);
+SELECT count(*) FROM hoc_vien WHERE tenant_id = :tenant::uuid;
+SELECT h.id, h.ho_ten, h.ngay_sinh, h.phu_huynh_id, p.ho_ten, p.sdt_zalo, p.email
+FROM hoc_vien h
+LEFT JOIN phu_huynh p ON p.tenant_id = h.tenant_id AND p.id = h.phu_huynh_id
+WHERE h.tenant_id = :tenant::uuid
+ORDER BY h.ho_ten COLLATE "vi-x-icu" ASC NULLS LAST, h.id
+LIMIT 10 OFFSET 0;
+COMMIT;

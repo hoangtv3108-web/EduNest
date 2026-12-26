@@ -10,6 +10,13 @@ public class BuoiHocResponse {
     private LocalDate ngayHoc;
     private LocalTime gioBatDau;
     private LocalTime gioKetThuc;
+    private String trangThai = "ACTIVE";
+    private UUID buoiGocId;
+
+    public String getTrangThai() { return trangThai; }
+    public void setTrangThai(String trangThai) { this.trangThai = trangThai; }
+    public UUID getBuoiGocId() { return buoiGocId; }
+    public void setBuoiGocId(UUID buoiGocId) { this.buoiGocId = buoiGocId; }
 
     public BuoiHocResponse() {}
 

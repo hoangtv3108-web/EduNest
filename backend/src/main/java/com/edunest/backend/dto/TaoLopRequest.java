@@ -2,6 +2,7 @@ package com.edunest.backend.dto;
 
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -17,6 +18,7 @@ public class TaoLopRequest {
     @NotNull(message = "Học phí mỗi buổi không được để trống")
     @DecimalMin(value = "0.0", message = "Học phí phải >= 0")
     @DecimalMax(value = "10000000", message = "Học phí mỗi buổi tối đa 10.000.000")
+    @Digits(integer = 10, fraction = 2, message = "Học phí chỉ hỗ trợ tối đa hai chữ số thập phân")
     private BigDecimal hocPhiMoiBuoi;
 
     private UUID giaoVienId;

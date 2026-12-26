@@ -1,56 +1,47 @@
 package com.edunest.backend.nhacno;
 
-import com.edunest.backend.util.CheDuLieu;
-import java.util.Optional;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import jakarta.mail.MessagingException;
+import java.nio.charset.StandardCharsets;
 import org.springframework.beans.factory.ObjectProvider;
-import org.springframework.mail.SimpleMailMessage;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.mail.MailPreparationException;
 import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Component;
 
-/**
- * Gửi Email bằng JavaMailSender. Bean JavaMailSender chỉ tồn tại khi có
- * spring.mail.host;
- * nếu không, kênh chạy giả lập (ghi log) để môi trường dev/CI không cần SMTP.
- */
 @Component
-public class EmailKenhNhacNo implements KenhNhacNo {
+class EmailKenhNhacNo {
+    private static final ClassPathResource LOGO = new ClassPathResource("branding/edunest-mark.png");
+    private final ObjectProvider<JavaMailSender> sender;
+    private final String from;
+    private final String host;
 
-    private static final Logger log = LoggerFactory.getLogger(EmailKenhNhacNo.class);
-
-    private final ObjectProvider<JavaMailSender> mailSender;
-    private final NhacNoProperties props;
-
-    public EmailKenhNhacNo(ObjectProvider<JavaMailSender> mailSender, NhacNoProperties props) {
-        this.mailSender = mailSender;
-        this.props = props;
+    EmailKenhNhacNo(ObjectProvider<JavaMailSender> sender, NhacNoProperties props,
+            @Value("${spring.mail.host:}") String host) {
+        this.sender = sender;
+        this.from = props.email().tuDiaChi();
+        this.host = host;
     }
 
-    @Override
-    public KenhGui kenh() {
-        return KenhGui.EMAIL;
+    boolean ready() {
+        return !host.isBlank() && ReminderContact.email(from) != null && sender.getIfAvailable() != null;
     }
 
-    @Override
-    public Optional<String> nguoiNhanDaChe(ThongTinNhac t) {
-        if (t.email() == null || t.email().isBlank())
-            return Optional.empty();
-        return Optional.of(CheDuLieu.email(t.email().trim()));
-    }
-
-    @Override
-    public void gui(ThongTinNhac t) {
-        JavaMailSender sender = mailSender.getIfAvailable();
-        if (sender == null) {
-            log.info("[GIẢ LẬP EMAIL] hoaDon={} -> {} | {}", t.hoaDonId(), CheDuLieu.email(t.email()), t.tieuDe());
-            return;
-        }
-        SimpleMailMessage msg = new SimpleMailMessage();
-        msg.setFrom(props.email().tuDiaChi());
-        msg.setTo(t.email().trim());
-        msg.setSubject(t.tieuDe());
-        msg.setText(t.noiDung());
-        sender.send(msg); // MailException (RuntimeException) nếu lỗi -> NhacNoService ghi trạng thái LOI
+    void sendFallback(String recipient, EmailNhacHocPhi content) {
+        if (!ready()) throw new IllegalStateException("Chưa cấu hình SMTP");
+        sender.getObject().send(message -> {
+            try {
+                var parts = new MimeMessageHelper(message, MimeMessageHelper.MULTIPART_MODE_MIXED_RELATED,
+                        StandardCharsets.UTF_8.name());
+                parts.setFrom(from);
+                parts.setTo(recipient);
+                parts.setSubject(content.subject());
+                parts.setText(content.plain(), content.html());
+                parts.addInline(EmailNhacHocPhi.LOGO_CID, LOGO, "image/png");
+            } catch (MessagingException e) {
+                throw new MailPreparationException("Không tạo được email nhắc học phí", e);
+            }
+        });
     }
 }

@@ -1,6 +1,15 @@
 # Caddy tự xin và tự gia hạn chứng chỉ Let's Encrypt cho hai tên miền.
 {
 	email {$ACME_EMAIL}
+	log {
+		format filter {
+			wrap json
+			fields {
+				request>uri delete
+				request>headers delete
+			}
+		}
+	}
 }
 
 {$APP_DOMAIN} {

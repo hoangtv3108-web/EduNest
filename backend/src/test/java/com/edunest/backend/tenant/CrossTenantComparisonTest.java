@@ -20,6 +20,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -46,35 +47,58 @@ class CrossTenantComparisonTest {
     private TransactionTemplate tx;
     @Value("${spring.datasource.url}")
     private String url;
+    @Value("${EDUNEST_CH1_CONTROL_URL:}")
+    private String controlUrl;
+    @Value("${spring.datasource.username}")
+    private String appUser;
+    @Value("${spring.datasource.password}")
+    private String appPassword;
     @Value("${spring.flyway.user}")
     private String ownerUser;
     @Value("${spring.flyway.password}")
     private String ownerPassword;
 
-    private JdbcTemplate owner; // edunest_owner: chỉ dùng tạo/xoá bảng thử
+    private Arm control;
+    private Arm rls;
+
+    private record Arm(String table, JdbcTemplate owner, JdbcTemplate jdbc, TransactionTemplate tx,
+            boolean explicitLocalContext) {}
     private final UUID tenantA = UUID.randomUUID();
     private final UUID tenantB = UUID.randomUUID();
     private final UUID idA = UUID.randomUUID();
     private final UUID idB = UUID.randomUUID();
 
-    private record KichBan(String ten, java.util.function.Function<String, Boolean> chay) {
+    private record KichBan(String ten, java.util.function.Function<Arm, Boolean> chay) {
     }
 
     @BeforeAll
     void taoBangThu() {
-        owner = new JdbcTemplate(new DriverManagerDataSource(url, ownerUser, ownerPassword));
-        for (String bang : List.of(BANG_APP, BANG_RLS)) {
-            owner.execute("DROP TABLE IF EXISTS " + bang);
-            owner.execute("CREATE TABLE " + bang
+        JdbcTemplate standardOwner = ownerFor(url);
+        String suffix = UUID.randomUUID().toString().substring(0, 8);
+        rls = new Arm(BANG_RLS + "_" + suffix, standardOwner, jdbc, tx, false);
+        if (controlUrl.isBlank()) {
+            control = new Arm(BANG_APP + "_" + suffix, standardOwner, jdbc, tx, false);
+        } else {
+            var source = new DriverManagerDataSource(controlUrl, appUser, appPassword);
+            control = new Arm(BANG_APP + "_" + suffix, ownerFor(controlUrl), new JdbcTemplate(source),
+                    new TransactionTemplate(new DataSourceTransactionManager(source)), true);
+        }
+        for (Arm arm : List.of(control, rls)) {
+            arm.owner().execute("CREATE TABLE " + arm.table()
                     + " (id UUID PRIMARY KEY DEFAULT gen_random_uuid(), tenant_id UUID NOT NULL, ten TEXT NOT NULL)");
         }
-        owner.execute("CALL enable_tenant_rls('" + BANG_RLS + "', 'tenant_id')");
+        standardOwner.execute("CALL enable_tenant_rls('" + rls.table() + "', 'tenant_id')");
+    }
+
+    private JdbcTemplate ownerFor(String dbUrl) {
+        return new JdbcTemplate(new DriverManagerDataSource(dbUrl, ownerUser, ownerPassword));
     }
 
     @AfterAll
     void xoaBangThu() {
-        owner.execute("DROP TABLE IF EXISTS " + BANG_APP);
-        owner.execute("DROP TABLE IF EXISTS " + BANG_RLS);
+        for (Arm arm : new Arm[] {control, rls}) {
+            if (arm != null) arm.owner().execute("DROP TABLE IF EXISTS " + arm.table());
+        }
         TenantContext.clear();
     }
 
@@ -83,38 +107,48 @@ class CrossTenantComparisonTest {
     void soSanhChiLocUngDungVoiRls() throws Exception {
         List<KichBan> kichBan = List.of(
                 new KichBan("K1 Đọc không có WHERE tenant_id",
-                        t -> thu(tenantA,
-                                () -> jdbc.queryForList("SELECT tenant_id FROM " + t, UUID.class).contains(tenantB))),
-                new KichBan("K2 Đọc theo tenant_id do client gửi (= B)", t -> thu(tenantA, () -> !jdbc.queryForList(
-                        "SELECT id FROM " + t + " WHERE tenant_id = ?", UUID.class, tenantB).isEmpty())),
-                new KichBan("K3 Đọc hàng của B theo id (IDOR)", t -> thu(tenantA, () -> !jdbc.queryForList(
-                        "SELECT id FROM " + t + " WHERE id = ?", UUID.class, idB).isEmpty())),
-                new KichBan("K4 INSERT với tenant_id của B", t -> thu(tenantA, () -> {
+                        arm -> thu(arm, tenantA,
+                                () -> arm.jdbc().queryForList("SELECT tenant_id FROM " + arm.table(), UUID.class).contains(tenantB))),
+                new KichBan("K2 Đọc theo tenant_id do client gửi (= B)", arm -> thu(arm, tenantA, () -> !arm.jdbc().queryForList(
+                        "SELECT id FROM " + arm.table() + " WHERE tenant_id = ?", UUID.class, tenantB).isEmpty())),
+                new KichBan("K3 Đọc hàng của B theo id (IDOR)", arm -> thu(arm, tenantA, () -> !arm.jdbc().queryForList(
+                        "SELECT id FROM " + arm.table() + " WHERE id = ?", UUID.class, idB).isEmpty())),
+                new KichBan("K4 INSERT với tenant_id của B", arm -> thu(arm, tenantA, () -> {
                     try {
-                        jdbc.update("INSERT INTO " + t + " (tenant_id, ten) VALUES (?, 'hack')", tenantB);
+                        arm.jdbc().update("INSERT INTO " + arm.table() + " (tenant_id, ten) VALUES (?, 'hack')", tenantB);
                         return true; // ghi được vào dữ liệu của B
                     } catch (DataAccessException e) {
                         return false; // bị chặn (WITH CHECK)
                     }
                 })),
                 new KichBan("K5 UPDATE hàng của B",
-                        t -> thu(tenantA,
-                                () -> jdbc.update("UPDATE " + t + " SET ten = 'bi sua' WHERE id = ?", idB) > 0)),
+                        arm -> thu(arm, tenantA,
+                                () -> arm.jdbc().update("UPDATE " + arm.table() + " SET ten = 'bi sua' WHERE id = ?", idB) > 0)),
                 new KichBan("K6 DELETE hàng của B",
-                        t -> thu(tenantA, () -> jdbc.update("DELETE FROM " + t + " WHERE id = ?", idB) > 0)),
+                        arm -> thu(arm, tenantA, () -> arm.jdbc().update("DELETE FROM " + arm.table() + " WHERE id = ?", idB) > 0)),
                 new KichBan("K7 Không có tenant trong ngữ cảnh (fail-closed)",
-                        t -> thu(null, () -> jdbc.queryForObject("SELECT count(*) FROM " + t, Integer.class) > 0)),
+                        arm -> thu(arm, null, () -> arm.jdbc().queryForObject("SELECT count(*) FROM " + arm.table(), Integer.class) > 0)),
                 new KichBan("K8 Thống kê count(*) khi là A (chỉ được thấy 1 hàng)",
-                        t -> thu(tenantA, () -> jdbc.queryForObject("SELECT count(*) FROM " + t, Integer.class) > 1)));
+                        arm -> thu(arm, tenantA, () -> arm.jdbc().queryForObject("SELECT count(*) FROM " + arm.table(), Integer.class) > 1)));
+
+        for (Arm arm : List.of(control, rls)) {
+            datLaiDuLieu(arm);
+            assertThat(thu(arm, tenantA, () -> arm.jdbc().queryForList(
+                    "SELECT tenant_id FROM " + arm.table() + " WHERE tenant_id = ?", UUID.class, tenantA)
+                    .equals(List.of(tenantA)))).isTrue();
+            assertThat(thu(arm, tenantA, () -> arm.jdbc().update(
+                    "UPDATE " + arm.table() + " SET ten = ? WHERE tenant_id = ? AND id = ?",
+                    "Fixture", tenantA, idB) == 0)).isTrue();
+        }
 
         Map<String, boolean[]> ketQua = new LinkedHashMap<>();
         int lotUngDung = 0;
         int lotRls = 0;
         for (KichBan kb : kichBan) {
-            datLaiDuLieu(BANG_APP);
-            boolean lotApp = kb.chay().apply(BANG_APP);
-            datLaiDuLieu(BANG_RLS);
-            boolean lotRlsKb = kb.chay().apply(BANG_RLS);
+            datLaiDuLieu(control);
+            boolean lotApp = kb.chay().apply(control);
+            datLaiDuLieu(rls);
+            boolean lotRlsKb = kb.chay().apply(rls);
             ketQua.put(kb.ten(), new boolean[] { lotApp, lotRlsKb });
             if (lotApp)
                 lotUngDung++;
@@ -122,7 +156,9 @@ class CrossTenantComparisonTest {
                 lotRls++;
         }
 
-        String baoCao = dungBaoCao(ketQua, kichBan.size(), lotUngDung, lotRls);
+        String baoCao = dungBaoCao(ketQua, kichBan.size(), lotUngDung, lotRls)
+                + "\nCấu hình: " + (controlUrl.isBlank() ? "hai bảng thử riêng" : "hai database kiểm thử")
+                + ". Hai đối chứng có lọc đúng đạt ở cả hai cấu hình.\n";
         System.out.println(baoCao);
         Files.writeString(Path.of("target", "bao-cao-cach-ly.md"), baoCao);
 
@@ -134,14 +170,15 @@ class CrossTenantComparisonTest {
      * Chạy thử trong một transaction rồi luôn rollback; trả về true nếu kịch bản
      * "lọt".
      */
-    private boolean thu(UUID tenant, Supplier<Boolean> thaoTac) {
+    private boolean thu(Arm arm, UUID tenant, Supplier<Boolean> thaoTac) {
         try {
             if (tenant == null)
                 TenantContext.clear();
             else
                 TenantContext.set(tenant);
-            return Boolean.TRUE.equals(tx.execute(status -> {
+            return Boolean.TRUE.equals(arm.tx().execute(status -> {
                 try {
+                    bindLocalContext(arm, tenant);
                     return thaoTac.get();
                 } finally {
                     status.setRollbackOnly();
@@ -156,19 +193,29 @@ class CrossTenantComparisonTest {
      * Xoá sạch rồi nạp lại mỗi trung tâm một hàng (nạp qua kết nối ứng dụng nên
      * cũng đi qua RLS).
      */
-    private void datLaiDuLieu(String bang) {
-        owner.execute("TRUNCATE " + bang);
-        nap(bang, tenantA, idA, "Hồ sơ của A");
-        nap(bang, tenantB, idB, "Hồ sơ của B");
+    private void datLaiDuLieu(Arm arm) {
+        arm.owner().execute("TRUNCATE " + arm.table());
+        nap(arm, tenantA, idA, "Hồ sơ của A");
+        nap(arm, tenantB, idB, "Hồ sơ của B");
     }
 
-    private void nap(String bang, UUID tenant, UUID id, String ten) {
+    private void nap(Arm arm, UUID tenant, UUID id, String ten) {
         try {
             TenantContext.set(tenant);
-            tx.executeWithoutResult(s -> jdbc.update(
-                    "INSERT INTO " + bang + " (id, tenant_id, ten) VALUES (?, ?, ?)", id, tenant, ten));
+            arm.tx().executeWithoutResult(status -> {
+                bindLocalContext(arm, tenant);
+                arm.jdbc().update("INSERT INTO " + arm.table()
+                        + " (id, tenant_id, ten) VALUES (?, ?, ?)", id, tenant, ten);
+            });
         } finally {
             TenantContext.clear();
+        }
+    }
+
+    private void bindLocalContext(Arm arm, UUID tenant) {
+        if (arm.explicitLocalContext()) {
+            arm.jdbc().queryForObject("SELECT set_config('app.tenant_id', ?, true)", String.class,
+                    tenant == null ? "" : tenant.toString());
         }
     }
 

@@ -1,0 +1,6 @@
+# Apply last, after compose.aws-demo.yml. Uses the existing CMP436 private hostnames.
+services:
+  backend:
+    image: edunest-backend:phase8-rc1
+  frontend:
+    image: edunest-frontend:phase8-rc1

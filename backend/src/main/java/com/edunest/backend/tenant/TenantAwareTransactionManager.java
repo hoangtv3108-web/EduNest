@@ -29,23 +29,31 @@ public class TenantAwareTransactionManager extends JpaTransactionManager {
         super.doBegin(transaction, definition);
 
         UUID tenantId = TenantContext.get();
-        if (tenantId == null) {
-            return;
-        }
-        DataSource ds = getDataSource();
-        if (ds != null) {
-            ConnectionHolder holder =
-                    (ConnectionHolder) TransactionSynchronizationManager.getResource(ds);
-            if (holder != null && holder.getConnection() != null) {
-                try (PreparedStatement ps =
-                        holder.getConnection().prepareStatement("select set_config('app.tenant_id', ?, true)")) {
-                    ps.setString(1, tenantId.toString());
-                    ps.execute();
-                } catch (SQLException e) {
-                    doCleanupAfterCompletion(transaction);
-                    throw new CannotCreateTransactionException("Không gắn được tenant vào transaction", e);
-                }
+        DataSource dataSource = getDataSource();
+        ConnectionHolder holder = dataSource == null ? null
+                : (ConnectionHolder) TransactionSynchronizationManager.getResource(dataSource);
+
+        try {
+            if (holder == null) {
+                throw new SQLException("Transaction JDBC connection unavailable");
             }
+            try (PreparedStatement ps = holder.getConnection().prepareStatement("""
+                    select set_config('app.tenant_id', ?, true), set_config('app.system_job', '', true)
+                    """)) {
+                ps.setString(1, tenantId == null ? "" : tenantId.toString());
+                ps.execute();
+            }
+        } catch (SQLException | RuntimeException e) {
+            try {
+                if (holder != null) {
+                    holder.getConnection().rollback();
+                }
+            } catch (SQLException | RuntimeException rollbackFailure) {
+                e.addSuppressed(rollbackFailure);
+            } finally {
+                doCleanupAfterCompletion(transaction);
+            }
+            throw new CannotCreateTransactionException("Không gắn được ngữ cảnh cho transaction", e);
         }
     }
 }

@@ -1,0 +1,144 @@
+{
+  "@context": "https://openvex.dev/ns/v0.2.0",
+  "@id": "urn:edunest:vex:signature-phase4-sec1",
+  "author": "EduNest technical assessment (unsigned)",
+  "timestamp": "2026-12-24T20:33:38+00:00",
+  "version": 1,
+  "statements": [
+    {
+      "vulnerability": {
+        "@id": "https://www.cve.org/CVERecord?id=CVE-2026-59414",
+        "name": "CVE-2026-59414",
+        "aliases": [
+          "GHSA-qrf8-rpgm-gx6r"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/edunest-backend@sha256%3Ae95cdb14e65e777fc693cb0183c2b0543789409869ab361e3b2048a61372d82a",
+          "subcomponents": [
+            {
+              "@id": "pkg:maven/org.springframework.boot/spring-boot-actuator-autoconfigure@3.5.16"
+            },
+            {
+              "@id": "pkg:maven/org.springframework.boot/spring-boot-autoconfigure@3.5.16"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The application supplies the sole SecurityFilterChain. The packaged application classes do not reference EndpointRequest or PathRequest. Its security configuration declares string route matchers and denies unmatched requests. Scope is the pinned candidate image and its checked deployment configuration."
+    },
+    {
+      "vulnerability": {
+        "@id": "https://www.cve.org/CVERecord?id=CVE-2026-47884",
+        "name": "CVE-2026-47884",
+        "aliases": [
+          "GHSA-pc63-qcmh-9cmg"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/edunest-backend@sha256%3Ae95cdb14e65e777fc693cb0183c2b0543789409869ab361e3b2048a61372d82a",
+          "subcomponents": [
+            {
+              "@id": "pkg:maven/org.springframework/spring-webmvc@6.2.19"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The application context has neither XsltView nor XsltViewResolver. All 82 application MVC handlers are response-body endpoints; the packaged application classes do not reference XsltView. Scope is the pinned candidate image and its checked deployment configuration."
+    },
+    {
+      "vulnerability": {
+        "@id": "https://www.cve.org/CVERecord?id=CVE-2026-47890",
+        "name": "CVE-2026-47890",
+        "aliases": [
+          "GHSA-j9f9-w8pj-32f8"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/edunest-backend@sha256%3Ae95cdb14e65e777fc693cb0183c2b0543789409869ab361e3b2048a61372d82a",
+          "subcomponents": [
+            {
+              "@id": "pkg:maven/org.springframework/spring-webmvc@6.2.19"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "None of 82 application MVC handlers declares SSE or returns view fragments, ModelAndView or a streaming response emitter. The packaged application classes do not reference those mechanisms and the context registers no RouterFunction. Scope is the pinned candidate image and its checked deployment configuration."
+    },
+    {
+      "vulnerability": {
+        "@id": "https://www.cve.org/CVERecord?id=CVE-2026-59313",
+        "name": "CVE-2026-59313",
+        "aliases": [
+          "GHSA-cqhh-73qg-8434"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/edunest-backend@sha256%3Ae95cdb14e65e777fc693cb0183c2b0543789409869ab361e3b2048a61372d82a",
+          "subcomponents": [
+            {
+              "@id": "pkg:maven/org.springframework/spring-webmvc@6.2.19"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "No RouterFunction bean in the application context, no functional route or ServerResponse references in packaged application classes and no application SSE handlers. Scope is the pinned candidate image and its checked deployment configuration."
+    },
+    {
+      "vulnerability": {
+        "@id": "https://www.cve.org/CVERecord?id=CVE-2026-47889",
+        "name": "CVE-2026-47889",
+        "aliases": [
+          "GHSA-53cv-4frm-9p27"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/edunest-backend@sha256%3Ae95cdb14e65e777fc693cb0183c2b0543789409869ab361e3b2048a61372d82a",
+          "subcomponents": [
+            {
+              "@id": "pkg:maven/org.springframework/spring-web@6.2.19"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "The packaged application runs the servlet MVC stack on embedded Tomcat 10.1.63. Its JAR and SBOM contain neither spring-webflux nor the Jetty 12 Core runtime. Scope is the pinned candidate image and its checked deployment configuration."
+    },
+    {
+      "vulnerability": {
+        "@id": "https://www.cve.org/CVERecord?id=CVE-2026-59282",
+        "name": "CVE-2026-59282",
+        "aliases": [
+          "GHSA-96vf-qc2m-7q49"
+        ]
+      },
+      "products": [
+        {
+          "@id": "pkg:oci/edunest-backend@sha256%3Ae95cdb14e65e777fc693cb0183c2b0543789409869ab361e3b2048a61372d82a",
+          "subcomponents": [
+            {
+              "@id": "pkg:maven/org.springframework/spring-beans@6.2.19"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "All registered application handlers lack @ModelAttribute parameters. Their parameters are simple types, JSON bodies, request parameters, multipart inputs or framework-provided request/principal values. The packaged application classes do not reference the indexed property binding APIs or self-populating list helpers. Scope is the pinned candidate image and its checked deployment configuration."
+    }
+  ]
+}

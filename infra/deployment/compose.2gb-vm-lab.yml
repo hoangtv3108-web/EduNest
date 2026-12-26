@@ -1,0 +1,20 @@
+# Ubuntu VM fixture only. Apply last after compose.loopback.yml and compose.2gb.yml.
+services:
+  keycloak:
+    environment:
+      SMTP_HOST: 127.0.0.1
+      SMTP_PORT: "9"
+  backend:
+    environment:
+      SMTP_HOST: 127.0.0.1
+      SMTP_PORT: "9"
+      NOTIFICATION_ENABLED: "false"
+      NOTIFICATION_SCHEDULER_ENABLED: "false"
+      SMS_ENABLED: "false"
+      EMAIL_FALLBACK_ENABLED: "false"
+  backup:
+    volumes:
+      - pilot_backups:/backups
+
+volumes:
+  pilot_backups:

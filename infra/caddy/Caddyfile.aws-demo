@@ -1,0 +1,16 @@
+{
+	admin off
+	auto_https disable_redirects
+}
+
+https://app.edunest.test {
+	tls internal
+	reverse_proxy frontend:80
+}
+
+https://auth.edunest.test {
+	tls internal
+	@private path /admin /admin/* /realms/master /realms/master/* /health /health/* /metrics /metrics/*
+	respond @private 403
+	reverse_proxy keycloak:8080
+}

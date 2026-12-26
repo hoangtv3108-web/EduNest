@@ -46,15 +46,26 @@ public class BaoCaoService {
 
         return jdbc.sql("""
                 SELECT count(*)                                                        AS so_hoa_don,
-                       COALESCE(sum(so_tien), 0)                                       AS tong_phat_sinh,
-                       COALESCE(sum(so_tien) FILTER (WHERE trang_thai = 'DA_THANH_TOAN'), 0) AS tong_da_thu,
-                       count(*) FILTER (WHERE trang_thai = 'DA_THANH_TOAN')            AS so_da_thu,
-                       count(*) FILTER (WHERE trang_thai <> 'DA_THANH_TOAN' AND han_dong < :homNay) AS so_qua_han,
-                       count(*) FILTER (WHERE trang_thai = 'DA_THANH_TOAN'
+                       COALESCE(sum(phai_thu), 0) AS tong_phat_sinh,
+                       COALESCE(sum(da_dong), 0) AS tong_da_thu,
+                       count(*) FILTER (WHERE con_no=0 AND (da_dong>0 OR thang_ky_thu IS NOT NULL)) AS so_da_thu,
+                       count(*) FILTER (WHERE con_no>0 AND han_dong < least(CAST(:homNay AS date), coalesce((
+                           SELECT (khoa_luc AT TIME ZONE 'Asia/Ho_Chi_Minh')::date FROM ky_thu WHERE thang=:tu
+                       ),CAST(:homNay AS date)))) AS so_qua_han,
+                       count(*) FILTER (WHERE con_no=0
                                           AND ngay_thanh_toan IS NOT NULL
                                           AND ngay_thanh_toan <= han_dong)             AS so_dung_han
-                FROM hoa_don_hoc_phi
-                WHERE han_dong BETWEEN :tu AND :den
+                FROM (
+                    SELECT b.id,b.han_dong,b.thang_ky_thu,b.phai_thu,b.da_dong,b.con_no,b.ngay_thanh_toan
+                    FROM hoa_don_so_du b
+                    WHERE NOT EXISTS (SELECT 1 FROM ky_thu k WHERE k.thang=CAST(:tu AS date) AND k.khoa_luc IS NOT NULL)
+                    UNION ALL
+                    SELECT i.id,i.han_dong,i.thang_ky_thu,i.phai_thu,i.da_dong,i.con_no,i.ngay_thanh_toan
+                    FROM ky_thu k CROSS JOIN LATERAL jsonb_to_recordset(k.chot_so->'hoaDon') i(
+                        id uuid,han_dong date,thang_ky_thu date,phai_thu numeric,da_dong numeric,con_no numeric,ngay_thanh_toan date)
+                    WHERE k.thang=:tu AND k.khoa_luc IS NOT NULL
+                ) b
+                WHERE coalesce(thang_ky_thu,han_dong) BETWEEN :tu AND :den
                 """)
                 .param("tu", tu)
                 .param("den", den)
@@ -96,6 +107,7 @@ public class BaoCaoService {
                        count(d.id) FILTER (WHERE d.trang_thai = 'VANG')             AS vang_khong_phep
                 FROM lop l
                 JOIN buoi_hoc b ON b.lop_id = l.id AND b.ngay_hoc BETWEEN :tu AND :den
+                  AND b.trang_thai = 'ACTIVE'
                 LEFT JOIN diem_danh d ON d.buoi_hoc_id = b.id
                 GROUP BY l.id, l.ten_lop
                 ORDER BY l.ten_lop
@@ -136,13 +148,22 @@ public class BaoCaoService {
     public List<DongHoaDonBaoCao> chiTietHoaDon(YearMonth thang) {
         return jdbc.sql("""
                 SELECT hv.ho_ten AS ten_hoc_vien, l.ten_lop, ph.ho_ten AS ten_phu_huynh, hd.ky_hoc_phi,
-                       hd.so_buoi, hd.so_tien, hd.han_dong, hd.trang_thai, hd.ngay_thanh_toan
-                FROM hoa_don_hoc_phi hd
+                       hd.so_buoi, hd.phai_thu AS so_tien, hd.han_dong,
+                       CASE WHEN hd.con_no=0 AND (hd.da_dong>0 OR hd.thang_ky_thu IS NOT NULL) THEN 'DA_THANH_TOAN'
+                            WHEN hd.da_dong>0 AND hd.con_no>0 THEN 'MOT_PHAN' ELSE hd.trang_thai END AS trang_thai,
+                       hd.ngay_thanh_toan
+                FROM (
+                    SELECT b.* FROM hoa_don_so_du b
+                    WHERE NOT EXISTS (SELECT 1 FROM ky_thu k WHERE k.thang=CAST(:tu AS date) AND k.khoa_luc IS NOT NULL)
+                    UNION ALL
+                    SELECT i.* FROM ky_thu k CROSS JOIN LATERAL jsonb_populate_recordset(NULL::hoa_don_so_du,k.chot_so->'hoaDon') i
+                    WHERE k.thang=:tu AND k.khoa_luc IS NOT NULL
+                ) hd
                 JOIN ghi_danh gd ON gd.id = hd.ghi_danh_id
                 JOIN hoc_vien hv ON hv.id = gd.hoc_vien_id
                 JOIN lop l ON l.id = gd.lop_id
                 LEFT JOIN phu_huynh ph ON ph.id = hv.phu_huynh_id
-                WHERE hd.han_dong BETWEEN :tu AND :den
+                WHERE coalesce(hd.thang_ky_thu,hd.han_dong) BETWEEN :tu AND :den
                 ORDER BY l.ten_lop, hv.ho_ten, hd.han_dong
                 """)
                 .param("tu", thang.atDay(1))

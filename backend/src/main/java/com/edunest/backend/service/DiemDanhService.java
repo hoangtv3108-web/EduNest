@@ -13,6 +13,7 @@ import com.edunest.backend.repository.BuoiHocRepository;
 import com.edunest.backend.repository.DiemDanhRepository;
 import com.edunest.backend.repository.GhiDanhRepository;
 import com.edunest.backend.repository.HocVienRepository;
+import com.edunest.backend.repository.LopRepository;
 import com.edunest.backend.tenant.TenantContext;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,17 +29,23 @@ public class DiemDanhService {
     private final GhiDanhRepository ghiDanhRepository;
     private final HocVienRepository hocVienRepository;
     private final NhatKyKiemToanService nhatKy;
+    private final PhamViGiaoVien phamVi;
+    private final LopRepository lopRepository;
+    private final KhoaLichHoc khoaLich;
 
     public DiemDanhService(DiemDanhRepository diemDanhRepository,
             BuoiHocRepository buoiHocRepository,
             GhiDanhRepository ghiDanhRepository,
             HocVienRepository hocVienRepository,
-            NhatKyKiemToanService nhatKy) {
+            NhatKyKiemToanService nhatKy, PhamViGiaoVien phamVi, LopRepository lopRepository, KhoaLichHoc khoaLich) {
         this.diemDanhRepository = diemDanhRepository;
         this.buoiHocRepository = buoiHocRepository;
         this.ghiDanhRepository = ghiDanhRepository;
         this.hocVienRepository = hocVienRepository;
         this.nhatKy = nhatKy;
+        this.phamVi = phamVi;
+        this.lopRepository = lopRepository;
+        this.khoaLich = khoaLich;
     }
 
     /**
@@ -50,6 +57,8 @@ public class DiemDanhService {
         BuoiHoc buoiHoc = buoiHocRepository.findById(buoiHocId)
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy buổi học với ID: " + buoiHocId));
 
+        phamVi.kiemTraLop(buoiHoc.getLopId());
+        if (!buoiHoc.coTheDiemDanh()) throw new IllegalStateException("Buổi học này không còn hiệu lực điểm danh.");
         // Lấy danh sách học viên ghi danh vào lớp của buổi học này
         List<GhiDanh> ghiDanhList = ghiDanhRepository.findByLopId(buoiHoc.getLopId());
 
@@ -60,17 +69,20 @@ public class DiemDanhService {
             mapDiemDanh.put(dd.getHocVienId(), dd);
         }
 
-        List<DiemDanhRowResponse> rows = new ArrayList<>();
+        Set<UUID> roster = new LinkedHashSet<>();
         for (GhiDanh gd : ghiDanhList) {
-            HocVien hv = hocVienRepository.findById(gd.getHocVienId()).orElse(null);
-            String tenHocVien = hv != null ? hv.getHoTen() : "Không xác định";
-            DiemDanh dd = mapDiemDanh.get(gd.getHocVienId());
-
-            rows.add(new DiemDanhRowResponse(
-                    gd.getHocVienId(),
-                    tenHocVien,
-                    dd != null ? dd.getTrangThai() : null, // CO_MAT, VANG, CO_PHEP hoặc null nếu chưa điểm danh
-                    dd != null ? dd.getGhiChu() : null));
+            if (!gd.getNgayBatDau().isAfter(buoiHoc.getNgayHoc())) roster.add(gd.getHocVienId());
+        }
+        roster.addAll(mapDiemDanh.keySet());
+        Map<UUID, HocVien> hocVien = new HashMap<>();
+        hocVienRepository.findAllById(roster).forEach(hv -> hocVien.put(hv.getId(), hv));
+        List<DiemDanhRowResponse> rows = new ArrayList<>();
+        for (UUID id : roster) {
+            HocVien hv = hocVien.get(id);
+            if (hv == null) continue;
+            DiemDanh dd = mapDiemDanh.get(id);
+            rows.add(new DiemDanhRowResponse(id, hv.getHoTen(), dd == null ? null : dd.getTrangThai(),
+                    dd == null ? null : dd.getGhiChu(), dd == null ? -1 : dd.getVersion()));
         }
         return rows;
     }
@@ -81,6 +93,7 @@ public class DiemDanhService {
      */
     @Transactional
     public List<DiemDanhRowResponse> capNhatDiemDanh(CapNhatDiemDanhRequest req) {
+        khoaLich.khoaTrungTam();
         UUID tenantId = TenantContext.get();
         if (tenantId == null) {
             throw new IllegalStateException("Không xác định được tenant_id của phiên làm việc");
@@ -89,6 +102,21 @@ public class DiemDanhService {
         BuoiHoc buoiHoc = buoiHocRepository.findById(req.getBuoiHocId())
                 .orElseThrow(
                         () -> new IllegalArgumentException("Không tìm thấy buổi học với ID: " + req.getBuoiHocId()));
+
+        lopRepository.findByIdForUpdate(buoiHoc.getLopId())
+                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy lớp học"));
+        phamVi.kiemTraLop(buoiHoc.getLopId());
+        if (!buoiHoc.coTheDiemDanh()) throw new IllegalStateException("Buổi học này không còn hiệu lực điểm danh.");
+        Set<UUID> hocVienTrongLop = new HashSet<>();
+        for (GhiDanh gd : ghiDanhRepository.findByLopId(buoiHoc.getLopId())) {
+            if (!gd.getNgayBatDau().isAfter(buoiHoc.getNgayHoc())) hocVienTrongLop.add(gd.getHocVienId());
+        }
+        Set<UUID> daNhap = new HashSet<>();
+        for (DiemDanhChiTietRequest item : req.getDanhSach()) {
+            if (!hocVienTrongLop.contains(item.getHocVienId()) || !daNhap.add(item.getHocVienId())) {
+                throw new IllegalArgumentException("Học viên chưa ghi danh vào ngày học hoặc bị nhập trùng");
+            }
+        }
 
         List<DiemDanh> toSave = new ArrayList<>();
         // Ghi nhật ký kiểm toán: sửa bản ghi cũ -> từng dòng (cũ/mới); điểm danh lần
@@ -101,27 +129,30 @@ public class DiemDanhService {
             DiemDanh dd = diemDanhRepository.findByBuoiHocIdAndHocVienId(buoiHoc.getId(), item.getHocVienId())
                     .orElse(null);
 
+            String ghiChu = chuanHoaGhiChu(item.getGhiChu());
+            if (dd != null && dd.getTrangThai().equals(item.getTrangThai())
+                    && Objects.equals(chuanHoaGhiChu(dd.getGhiChu()), ghiChu)) continue;
+
+            int version = dd == null ? -1 : dd.getVersion();
+            if (item.getVersion() != null && item.getVersion() != version) {
+                throw new IllegalStateException("Điểm danh đã được cập nhật. Hãy tải lại bảng trước khi lưu.");
+            }
             if (dd != null) {
-                // Đã tồn tại -> Cập nhật
-                Map<String, Object> truoc = chupDiemDanh(dd);
+                luotSua.add(chupDiemDanh(dd));
                 dd.setTrangThai(item.getTrangThai());
-                dd.setGhiChu(item.getGhiChu());
+                dd.setGhiChu(ghiChu);
                 dd.setThoiDiem(OffsetDateTime.now());
-                if (!truoc.equals(chupDiemDanh(dd))) {
-                    daSua.add(dd);
-                    luotSua.add(truoc);
-                }
+                daSua.add(dd);
                 toSave.add(dd);
             } else {
-                // Chưa tồn tại -> Thêm mới với tenant_id
                 DiemDanh moi = new DiemDanh(tenantId, buoiHoc.getId(), item.getHocVienId(),
-                        item.getTrangThai(), item.getGhiChu());
+                        item.getTrangThai(), ghiChu);
                 toSave.add(moi);
                 diemDanhMoi.add(chupDiemDanh(moi));
             }
         }
 
-        diemDanhRepository.saveAll(toSave);
+        diemDanhRepository.saveAllAndFlush(toSave);
 
         for (int i = 0; i < daSua.size(); i++) {
             DiemDanh dd = daSua.get(i);
@@ -144,8 +175,11 @@ public class DiemDanhService {
         m.put("buoiHocId", dd.getBuoiHocId() == null ? null : dd.getBuoiHocId().toString());
         m.put("hocVienId", dd.getHocVienId() == null ? null : dd.getHocVienId().toString());
         m.put("trangThai", dd.getTrangThai());
-        String ghiChu = dd.getGhiChu();
-        m.put("ghiChu", ghiChu == null || ghiChu.isBlank() ? null : ghiChu.trim());
+        m.put("ghiChu", chuanHoaGhiChu(dd.getGhiChu()));
         return m;
+    }
+
+    private static String chuanHoaGhiChu(String ghiChu) {
+        return ghiChu == null || ghiChu.isBlank() ? null : ghiChu.strip();
     }
 }

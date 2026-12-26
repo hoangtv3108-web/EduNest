@@ -4,23 +4,18 @@ import com.edunest.backend.tenant.TenantContext;
 import com.edunest.backend.tenant.TenantLister;
 import com.edunest.backend.util.ThoiGianVN;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.TimeUnit;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
-/**
- * Cron job nhắc học phí: mỗi ngày (mặc định 08:00 giờ Việt Nam) duyệt từng
- * trung tâm đang hoạt động.
- * Tắt bằng edunest.nhac-no.bat-tu-dong=false (ví dụ trong test). Chạy nhiều
- * instance vẫn an toàn nhờ
- * ràng buộc UNIQUE ở lich_su_nhac_no (xem NhacNoService); nếu cần có thể thêm
- * ShedLock để tránh quét thừa.
- */
+/** Quét hàng đợi theo tenant với điều kiện gửi riêng cho từng trung tâm. */
 @Component
-@ConditionalOnProperty(name = "edunest.nhac-no.bat-tu-dong", havingValue = "true", matchIfMissing = true)
+@ConditionalOnProperty(name = "edunest.nhac-no.bat-tu-dong", havingValue = "true")
 public class NhacNoScheduler {
 
     private static final Logger log = LoggerFactory.getLogger(NhacNoScheduler.class);
@@ -33,18 +28,29 @@ public class NhacNoScheduler {
         this.nhacNoService = nhacNoService;
     }
 
-    @Scheduled(cron = "${edunest.nhac-no.cron:0 0 8 * * *}", zone = "Asia/Ho_Chi_Minh")
+    @Scheduled(cron = "${edunest.nhac-no.cron:0 */5 * * * *}", zone = "Asia/Ho_Chi_Minh")
     public void chayHangNgay() {
+        TenantContext.clear();
         LocalDate homNay = ThoiGianVN.homNay();
-        for (UUID tenantId : tenantLister.layTenantDangHoatDong()) {
+        long started = System.nanoTime();
+        List<UUID> tenants = tenantLister.layTenantDangHoatDong();
+        int errors = 0;
+        long created = 0;
+        long processed = 0;
+        for (UUID tenantId : tenants) {
             TenantContext.set(tenantId);
             try {
-                nhacNoService.quetVaNhac(homNay);
+                var result = nhacNoService.quetVaNhac(homNay);
+                created += result.soHoaDonDenHan();
+                processed += result.soLuotXuLy();
             } catch (RuntimeException e) {
-                log.error("Quét nhắc nợ lỗi cho tenant {}", tenantId, e); // lỗi một trung tâm không chặn trung tâm khác
+                errors++;
+                log.error("Quét nhắc nợ lỗi cho tenant {} loại lỗi {}", tenantId, e.getClass().getSimpleName());
             } finally {
                 TenantContext.clear();
             }
         }
+        log.info("NhacNoScheduler tenants={} errors={} events_created={} attempts_processed={} duration_ms={}",
+                tenants.size(), errors, created, processed, TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - started));
     }
 }

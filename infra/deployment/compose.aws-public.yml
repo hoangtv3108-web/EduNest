@@ -1,0 +1,38 @@
+# Apply last, after compose.aws-demo.yml, to reuse the tested 2 GiB runtime.
+services:
+  keycloak:
+    environment:
+      KC_HOSTNAME: https://${AUTH_DOMAIN:?Set AUTH_DOMAIN}
+      APP_URL: https://${APP_DOMAIN:?Set APP_DOMAIN}
+
+  backend:
+    environment:
+      KEYCLOAK_ISSUER_URI: https://${AUTH_DOMAIN:?Set AUTH_DOMAIN}/realms/edunest
+      NOTIFICATION_ENABLED: ${NOTIFICATION_ENABLED:-false}
+      NOTIFICATION_SCHEDULER_ENABLED: ${NOTIFICATION_SCHEDULER_ENABLED:-false}
+      SMS_ENABLED: ${SMS_ENABLED:-false}
+      EMAIL_FALLBACK_ENABLED: ${EMAIL_FALLBACK_ENABLED:-false}
+      SMTP_HOST: ${SMTP_HOST:-127.0.0.1}
+      SMTP_PORT: ${SMTP_PORT:-9}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMS_TWILIO_ACCOUNT_SID: ${SMS_TWILIO_ACCOUNT_SID:-}
+      SMS_TWILIO_API_KEY: ${SMS_TWILIO_API_KEY:-}
+      SMS_TWILIO_API_SECRET: ${SMS_TWILIO_API_SECRET:-}
+
+  frontend:
+    environment:
+      AUTH_DOMAIN: ${AUTH_DOMAIN:?Set AUTH_DOMAIN}
+
+  caddy:
+    environment:
+      EDUNEST_PUBLIC_REGISTRATION: ${EDUNEST_PUBLIC_REGISTRATION:-false}
+    ports: !override ["${EDUNEST_HTTPS_BIND:-0.0.0.0:443}:443/tcp"]
+    volumes:
+      - ./infra/caddy/Caddyfile.aws-public:/etc/caddy/Caddyfile:ro
+      - type: bind
+        source: ${EDUNEST_TLS_DIR:?Set EDUNEST_TLS_DIR to the certificate directory}
+        target: /certificates
+        read_only: true
+        bind:
+          create_host_path: false

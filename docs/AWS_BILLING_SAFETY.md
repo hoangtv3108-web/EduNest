@@ -1,0 +1,10 @@
+# Kiểm soát hóa đơn AWS
+
+Mọi tài nguyên cần phê duyệt bằng văn bản trước khi mở console để tạo. Ghi account, Region, loại tài nguyên, chi phí theo tháng, thời hạn thử, người chịu trách nhiệm và lịch dọn. Với pilot chỉ duyệt một instance, một IPv4 gắn máy và dung lượng cụ thể. RDS, NAT Gateway, Load Balancer, marketplace và dịch vụ ngoài phạm vi cần duyệt riêng.
+
+1. Trong Billing and Cost Management kiểm tra Bills, chi phí theo service/Region, credits, Forecast và Tax settings. Đối chiếu hóa đơn đã phát hành với số ước tính trong tháng.
+2. Tạo Monthly Cost Budget với số tiền do chủ dự án duyệt. Cài thông báo actual ở **50%, 80%, 100%** và cân nhắc forecast ở 100%. Xác minh người nhận, đăng ký nhận và cách xử lý ở từng mức. Ưu tiên báo cáo chi phí gross để credits không che mức tiêu thụ.
+3. Kiểm tra tất cả Region đã bật và các dịch vụ toàn cầu. Rà soát EC2 running/stopped, EBS volume, snapshot, Elastic IP và public IPv4. Kiểm tra riêng Lightsail instance, disk, snapshot, static IP và transfer. Kiểm tra tài nguyên ngoài dự kiến như NAT, Load Balancer, RDS, log CloudWatch và bucket nếu tài khoản đã có.
+4. Trước khi dừng/xóa, xác định đúng ID/tag/owner, backup và thử restore. Đối chiếu volume và snapshot còn cần giữ, gỡ IPv4 rời sau xác nhận, rồi theo dõi Bills thêm một chu kỳ cập nhật. Dừng instance có thể vẫn giữ phí ổ đĩa hoặc snapshot. Lightsail tính phí khi tài nguyên tồn tại còn phí liên quan tùy loại và trạng thái.
+
+**Budget Alert có độ trễ và không phải giới hạn chi phí tuyệt đối.** Dùng quyền IAM tối thiểu, tránh Auto Scaling hoặc tạo dịch vụ tự động trong pilot. Chỉ kiểm tra billing của tài khoản thật sau khi chủ dự án cho phép truy cập. [AWS Budgets](https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html) · [Billing Dashboard](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/view-billing-dashboard.html) · [Hóa đơn Lightsail](https://docs.aws.amazon.com/lightsail/latest/userguide/understanding-your-amazon-lightsail-bill.html)

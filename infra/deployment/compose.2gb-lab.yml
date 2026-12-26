@@ -1,0 +1,30 @@
+# Test fixtures only. Layer after compose.loopback.yml and compose.2gb.yml.
+services:
+  db:
+    cgroup_parent: ${PILOT_CGROUP:?Set the lab application cgroup}
+    cpus: 2
+  keycloak:
+    cgroup_parent: ${PILOT_CGROUP:?Set the lab application cgroup}
+    cpus: 2
+    environment:
+      KC_HOSTNAME_URL: https://auth.phase6.localhost:${PILOT_PORT:-18443}
+      KC_HOSTNAME_ADMIN_URL: https://auth.phase6.localhost:${PILOT_PORT:-18443}
+  backend:
+    cgroup_parent: ${PILOT_CGROUP:?Set the lab application cgroup}
+    cpus: 2
+  frontend:
+    cgroup_parent: ${PILOT_CGROUP:?Set the lab application cgroup}
+    cpus: 2
+  caddy:
+    cgroup_parent: ${PILOT_CGROUP:?Set the lab application cgroup}
+    cpus: 2
+    ports: !override
+      - "127.0.0.1:${PILOT_PORT:-18443}:443"
+  backup:
+    cgroup_parent: ${PILOT_CGROUP:?Set the lab application cgroup}
+    cpus: 2
+    volumes:
+      - pilot_backups:/backups
+
+volumes:
+  pilot_backups:

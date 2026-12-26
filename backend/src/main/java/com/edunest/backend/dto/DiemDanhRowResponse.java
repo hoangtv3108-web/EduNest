@@ -7,10 +7,12 @@ public class DiemDanhRowResponse {
     private String tenHocVien;
     private String trangThai; // CO_MAT, VANG, CO_PHEP, hoặc null
     private String ghiChu;
+    private int version;
 
     public DiemDanhRowResponse() {}
 
-    public DiemDanhRowResponse(UUID hocVienId, String tenHocVien, String trangThai, String ghiChu) {
+    public DiemDanhRowResponse(UUID hocVienId, String tenHocVien, String trangThai, String ghiChu, int version) {
+        this.version = version;
         this.hocVienId = hocVienId;
         this.tenHocVien = tenHocVien;
         this.trangThai = trangThai;
@@ -25,6 +27,8 @@ public class DiemDanhRowResponse {
 
     public String getTrangThai() { return trangThai; }
     public void setTrangThai(String trangThai) { this.trangThai = trangThai; }
+
+    public int getVersion() { return version; }
 
     public String getGhiChu() { return ghiChu; }
     public void setGhiChu(String ghiChu) { this.ghiChu = ghiChu; }

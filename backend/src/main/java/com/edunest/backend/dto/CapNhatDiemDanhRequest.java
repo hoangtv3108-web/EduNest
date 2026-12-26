@@ -13,7 +13,7 @@ public class CapNhatDiemDanhRequest {
 
     @NotEmpty(message = "Danh sách điểm danh không được để trống")
     @Valid
-    private List<DiemDanhChiTietRequest> danhSach;
+    private List<@NotNull DiemDanhChiTietRequest> danhSach;
 
     public CapNhatDiemDanhRequest() {}
 

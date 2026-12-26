@@ -1,0 +1,26 @@
+# Apply after docker-compose.prod.yml and compose.2gb.yml, with approved image references.
+x-rotation: &rotation
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "3"
+
+services:
+  db:
+    image: ${PRODUCTION_POSTGRES_IMAGE:?Set the approved PostgreSQL image}
+    logging: *rotation
+  keycloak:
+    image: ${PILOT_KEYCLOAK_IMAGE:?Set the approved optimized Keycloak image}
+    logging: *rotation
+  backend:
+    image: ${PILOT_BACKEND_IMAGE:?Set the approved backend image}
+    logging: *rotation
+  frontend:
+    image: ${PILOT_FRONTEND_IMAGE:?Set the approved frontend image for the production auth domain}
+    logging: *rotation
+  caddy:
+    image: ${PRODUCTION_CADDY_IMAGE:?Set the approved Caddy image}
+    logging: *rotation
+  backup:
+    image: ${PRODUCTION_POSTGRES_IMAGE:?Set the approved PostgreSQL image}
+    logging: *rotation

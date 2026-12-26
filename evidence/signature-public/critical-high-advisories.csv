@@ -1,0 +1,51 @@
+image,scanner_severity,scanner_id,advisory,package,previous_version,fixed_versions_from_scan,candidate_version,disposition,advisory_url
+backend,High,GO-2026-7051,GO-2026-7051,stdlib,go1.27.3,1.27.5,,absent from final filesystem (Pebble),https://go.dev/cl/851666
+backend,High,GO-2026-7052,GO-2026-7052,stdlib,go1.27.3,1.27.5,,absent from final filesystem (Pebble),https://go.dev/cl/862201
+backend,High,GO-2026-7037,GO-2026-7037,stdlib,go1.27.3,"1.26.12, 1.27.5",,absent from final filesystem (Pebble),https://go.dev/cl/870223
+backend,High,GO-2026-7038,GO-2026-7038,stdlib,go1.27.3,1.27.5,,absent from final filesystem (Pebble),https://go.dev/cl/870225
+backend,Critical,GHSA-qrf8-rpgm-gx6r,CVE-2026-59414,spring-boot-actuator-autoconfigure,3.5.16,,3.5.16,VEX not_affected,https://spring.io/security/cve-2026-59414/
+backend,Critical,GHSA-qrf8-rpgm-gx6r,CVE-2026-59414,spring-boot-autoconfigure,3.5.16,,3.5.16,VEX not_affected,https://spring.io/security/cve-2026-59414/
+backend,Critical,GHSA-pc63-qcmh-9cmg,CVE-2026-47884,spring-webmvc,6.2.19,,6.2.19,VEX not_affected,https://spring.io/security/cve-2026-47884/
+backend,Critical,GHSA-j9f9-w8pj-32f8,CVE-2026-47890,spring-webmvc,6.2.19,,6.2.19,VEX not_affected,https://spring.io/security/cve-2026-47890/
+backend,Critical,GHSA-cqhh-73qg-8434,CVE-2026-59313,spring-webmvc,6.2.19,,6.2.19,VEX not_affected,https://spring.io/security/cve-2026-59313/
+backend,High,CVE-2026-150246,CVE-2026-150246,login.defs,1:4.17.4-2ubuntu3,1:4.17.4-2ubuntu3.2,1:4.17.4-2ubuntu3.2,patched,https://ubuntu.com/security/CVE-2026-150246
+backend,High,CVE-2026-150246,CVE-2026-150246,passwd,1:4.17.4-2ubuntu3,1:4.17.4-2ubuntu3.2,1:4.17.4-2ubuntu3.2,patched,https://ubuntu.com/security/CVE-2026-150246
+backend,High,CVE-2026-150246,CVE-2026-150246,shadow,1:4.17.4-2ubuntu3,1:4.17.4-2ubuntu3.2,1:4.17.4-2ubuntu3.2,patched,https://ubuntu.com/security/CVE-2026-150246
+backend,High,GHSA-96vf-qc2m-7q49,CVE-2026-59282,spring-beans,6.2.19,,6.2.19,VEX not_affected,https://spring.io/security/cve-2026-59282/
+backend,High,GHSA-53cv-4frm-9p27,CVE-2026-47889,spring-web,6.2.19,,6.2.19,VEX not_affected,https://spring.io/security/cve-2026-47889/
+backend,High,CVE-2026-136270,CVE-2026-136270,libc-bin,2.43-2ubuntu2.7,2.43-2ubuntu2.8,2.43-2ubuntu2.9,patched,https://ubuntu.com/security/CVE-2026-136270
+backend,High,CVE-2026-136270,CVE-2026-136270,libc-gconv-modules-extra,2.43-2ubuntu2.7,2.43-2ubuntu2.8,2.43-2ubuntu2.9,patched,https://ubuntu.com/security/CVE-2026-136270
+backend,High,CVE-2026-136270,CVE-2026-136270,libc6,2.43-2ubuntu2.7,2.43-2ubuntu2.8,2.43-2ubuntu2.9,patched,https://ubuntu.com/security/CVE-2026-136270
+backend,High,CVE-2026-136270,CVE-2026-136270,locales,2.43-2ubuntu2.7,2.43-2ubuntu2.8,2.43-2ubuntu2.9,patched,https://ubuntu.com/security/CVE-2026-136270
+frontend,High,CVE-2026-140044,CVE-2026-140044,busybox,1.37.0-r31,1.37.0-r32,1.37.0-r35,patched,https://security.alpinelinux.org/vuln/CVE-2026-140044
+frontend,High,CVE-2026-140044,CVE-2026-140044,busybox-binsh,1.37.0-r31,1.37.0-r32,1.37.0-r35,patched,https://security.alpinelinux.org/vuln/CVE-2026-140044
+frontend,High,CVE-2026-140044,CVE-2026-140044,ssl_client,1.37.0-r31,1.37.0-r32,1.37.0-r35,patched,https://security.alpinelinux.org/vuln/CVE-2026-140044
+frontend,High,CVE-2026-124709,CVE-2026-124709,libcrypto3,3.5.9-r1,3.5.9-r2,3.5.10-r0,patched,https://security.alpinelinux.org/vuln/CVE-2026-124709
+frontend,High,CVE-2026-124709,CVE-2026-124709,libssl3,3.5.9-r1,3.5.9-r2,3.5.10-r0,patched,https://security.alpinelinux.org/vuln/CVE-2026-124709
+frontend,High,CVE-2026-107494,CVE-2026-107494,libcrypto3,3.5.9-r1,3.5.10-r0,3.5.10-r0,patched,https://security.alpinelinux.org/vuln/CVE-2026-107494
+frontend,High,CVE-2026-107494,CVE-2026-107494,libssl3,3.5.9-r1,3.5.10-r0,3.5.10-r0,patched,https://security.alpinelinux.org/vuln/CVE-2026-107494
+frontend,Critical,CVE-2026-4738,CVE-2026-4738,zlib,1.3.2-r1,1.4-r0,1.4-r0,patched,https://security.alpinelinux.org/vuln/CVE-2026-4738
+frontend,High,CVE-2026-124747,CVE-2026-124747,busybox,1.37.0-r31,1.37.0-r35,1.37.0-r35,patched,https://security.alpinelinux.org/vuln/CVE-2026-124747
+frontend,High,CVE-2026-124747,CVE-2026-124747,busybox-binsh,1.37.0-r31,1.37.0-r35,1.37.0-r35,patched,https://security.alpinelinux.org/vuln/CVE-2026-124747
+frontend,High,CVE-2026-124747,CVE-2026-124747,ssl_client,1.37.0-r31,1.37.0-r35,1.37.0-r35,patched,https://security.alpinelinux.org/vuln/CVE-2026-124747
+frontend,High,CVE-2026-121482,CVE-2026-121482,libcrypto3,3.5.9-r1,3.5.10-r0,3.5.10-r0,patched,https://security.alpinelinux.org/vuln/CVE-2026-121482
+frontend,High,CVE-2026-84786,CVE-2026-84786,libcrypto3,3.5.9-r1,3.5.10-r0,3.5.10-r0,patched,https://security.alpinelinux.org/vuln/CVE-2026-84786
+frontend,High,CVE-2026-121482,CVE-2026-121482,libssl3,3.5.9-r1,3.5.10-r0,3.5.10-r0,patched,https://security.alpinelinux.org/vuln/CVE-2026-121482
+frontend,High,CVE-2026-84786,CVE-2026-84786,libssl3,3.5.9-r1,3.5.10-r0,3.5.10-r0,patched,https://security.alpinelinux.org/vuln/CVE-2026-84786
+frontend,High,CVE-2026-38754,CVE-2026-38754,busybox,1.37.0-r31,1.37.0-r33,1.37.0-r35,patched,https://security.alpinelinux.org/vuln/CVE-2026-38754
+frontend,High,CVE-2026-38754,CVE-2026-38754,busybox-binsh,1.37.0-r31,1.37.0-r33,1.37.0-r35,patched,https://security.alpinelinux.org/vuln/CVE-2026-38754
+frontend,High,CVE-2026-38754,CVE-2026-38754,ssl_client,1.37.0-r31,1.37.0-r33,1.37.0-r35,patched,https://security.alpinelinux.org/vuln/CVE-2026-38754
+frontend,High,CVE-2026-38755,CVE-2026-38755,busybox,1.37.0-r31,1.37.0-r35,1.37.0-r35,patched,https://security.alpinelinux.org/vuln/CVE-2026-38755
+frontend,High,CVE-2026-38755,CVE-2026-38755,busybox-binsh,1.37.0-r31,1.37.0-r35,1.37.0-r35,patched,https://security.alpinelinux.org/vuln/CVE-2026-38755
+frontend,High,CVE-2026-38755,CVE-2026-38755,ssl_client,1.37.0-r31,1.37.0-r35,1.37.0-r35,patched,https://security.alpinelinux.org/vuln/CVE-2026-38755
+frontend,High,CVE-2026-86143,CVE-2026-86143,libxml2,2.13.9-r3,2.13.9-r4,2.13.9-r5,patched,https://security.alpinelinux.org/vuln/CVE-2026-86143
+frontend,High,CVE-2026-86140,CVE-2026-86140,libxml2,2.13.9-r3,2.13.9-r4,2.13.9-r5,patched,https://security.alpinelinux.org/vuln/CVE-2026-86140
+frontend,High,CVE-2026-86142,CVE-2026-86142,libxml2,2.13.9-r3,2.13.9-r4,2.13.9-r5,patched,https://security.alpinelinux.org/vuln/CVE-2026-86142
+frontend,High,CVE-2026-107493,CVE-2026-107493,libcrypto3,3.5.9-r1,3.5.9-r2,3.5.10-r0,patched,https://security.alpinelinux.org/vuln/CVE-2026-107493
+frontend,High,CVE-2026-107493,CVE-2026-107493,libssl3,3.5.9-r1,3.5.9-r2,3.5.10-r0,patched,https://security.alpinelinux.org/vuln/CVE-2026-107493
+frontend,High,CVE-2026-11979,CVE-2026-11979,libxml2,2.13.9-r3,2.13.9-r5,2.13.9-r5,patched,https://security.alpinelinux.org/vuln/CVE-2026-11979
+frontend,High,CVE-2026-38753,CVE-2026-38753,busybox,1.37.0-r31,1.37.0-r34,1.37.0-r35,patched,https://security.alpinelinux.org/vuln/CVE-2026-38753
+frontend,High,CVE-2026-38753,CVE-2026-38753,busybox-binsh,1.37.0-r31,1.37.0-r34,1.37.0-r35,patched,https://security.alpinelinux.org/vuln/CVE-2026-38753
+frontend,High,CVE-2026-38753,CVE-2026-38753,ssl_client,1.37.0-r31,1.37.0-r34,1.37.0-r35,patched,https://security.alpinelinux.org/vuln/CVE-2026-38753
+frontend,High,CVE-2026-86138,CVE-2026-86138,libxml2,2.13.9-r3,2.13.9-r4,2.13.9-r5,patched,https://security.alpinelinux.org/vuln/CVE-2026-86138
+frontend,High,CVE-2026-86139,CVE-2026-86139,libxml2,2.13.9-r3,2.13.9-r4,2.13.9-r5,patched,https://security.alpinelinux.org/vuln/CVE-2026-86139

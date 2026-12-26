@@ -59,7 +59,21 @@ public class GhiDanhController {
         if (trangThai == null || trangThai.isBlank()) {
             return ResponseEntity.badRequest().build();
         }
-        ghiDanhService.doiTrangThai(id, trangThai);
+        if (body.get("hieuLuc") == null) ghiDanhService.doiTrangThai(id, trangThai);
+        else {
+            try { ghiDanhService.doiTrangThai(id, trangThai, java.time.LocalDate.parse(body.get("hieuLuc"))); }
+            catch (java.time.format.DateTimeParseException invalid) {
+                throw new IllegalArgumentException("Ngày hiệu lực không hợp lệ.");
+            }
+        }
+        return ResponseEntity.noContent().build();
+    }
+
+    public record ChuyenLop(UUID lopId, java.time.LocalDate hieuLuc) {}
+
+    @PostMapping("/{id}/chuyen-lop")
+    public ResponseEntity<Void> chuyenLop(@PathVariable UUID id, @RequestBody ChuyenLop body) {
+        ghiDanhService.chuyenLop(id, body.lopId(), body.hieuLuc());
         return ResponseEntity.noContent().build();
     }
 }

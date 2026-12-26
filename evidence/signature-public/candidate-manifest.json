@@ -1,0 +1,44 @@
+{
+  "backend": {
+    "tag": "edunest-backend:signature-phase4-sec1",
+    "image": "edunest-backend@sha256:e95cdb14e65e777fc693cb0183c2b0543789409869ab361e3b2048a61372d82a",
+    "configDigest": "sha256:2eb9cef9980ceeb109aa148eadd2cc00a19ecefc720ffd346dd8029cc8c57c32",
+    "platform": "linux/amd64",
+    "packages": 322,
+    "previousRawBySeverity": {
+      "Medium": 344,
+      "High": 13,
+      "Critical": 5,
+      "Low": 18
+    },
+    "rawBySeverity": {
+      "Critical": 5,
+      "High": 2,
+      "Medium": 319,
+      "Low": 17
+    },
+    "grypeDbBuilt": "2026-12-24T06:22:58Z",
+    "grypeDbSchema": "v6.1.11"
+  },
+  "frontend": {
+    "tag": "edunest-frontend:signature-phase4-sec1",
+    "image": "edunest-frontend@sha256:b979ece3449accca871a477abd0b26bb67c0802c5db9ffaf738cb21fb9c4adff",
+    "configDigest": "sha256:fa93324db95dc4890a7ddcc41b928e748bc78f7b1d47160c349f8003986a7897",
+    "platform": "linux/amd64",
+    "packages": 72,
+    "previousRawBySeverity": {
+      "High": 31,
+      "Medium": 17,
+      "Critical": 1,
+      "Low": 3
+    },
+    "rawBySeverity": {
+      "Critical": 0,
+      "High": 0,
+      "Medium": 0,
+      "Low": 0
+    },
+    "grypeDbBuilt": "2026-12-24T06:22:58Z",
+    "grypeDbSchema": "v6.1.11"
+  }
+}

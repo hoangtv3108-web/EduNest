@@ -9,6 +9,7 @@ function userFromTokens(tokens) {
     try {
         const c = parseJwt(tokens.accessToken)
         return {
+            subject: c.sub,
             email: c.email ?? c.preferred_username,
             name: c.name ?? c.given_name ?? c.email,
             tenantId: c.tenant_id ?? null,

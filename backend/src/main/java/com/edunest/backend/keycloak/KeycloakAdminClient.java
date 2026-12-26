@@ -3,6 +3,7 @@ package com.edunest.backend.keycloak;
 import com.fasterxml.jackson.databind.JsonNode;
 import java.net.URI;
 import java.time.Duration;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -21,7 +22,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 /**
  * Gọi Admin REST API của Keycloak bằng client "edunest-backend" (client_credentials, service account).
- * Chỉ dùng cho việc tạo/xoá người dùng quản trị lúc đăng ký trung tâm.
+ * Dùng cho đăng ký trung tâm và vòng đời tài khoản EduNest.
  */
 @Component
 public class KeycloakAdminClient {
@@ -45,17 +46,27 @@ public class KeycloakAdminClient {
      * Ném 409 nếu email đã tồn tại, 502 nếu Keycloak lỗi.
      */
     public UUID taoQuanTriTrungTam(String email, String hoTen, String matKhau, UUID tenantId) {
+        return taoTaiKhoan(email, hoTen, matKhau, tenantId, ROLE_QUAN_TRI);
+    }
+
+    public UUID taoTaiKhoanMoi(String email, String hoTen, UUID tenantId, String vaiTro) {
+        if (!List.of("PARENT", "TEACHER").contains(vaiTro)) throw new IllegalArgumentException("Vai trò không được cấp");
+        return taoTaiKhoan(email, hoTen, null, tenantId, vaiTro);
+    }
+
+    private UUID taoTaiKhoan(String email, String hoTen, String matKhau, UUID tenantId, String vaiTro) {
         UUID userId = null;
         try {
             String token = layTokenQuanTri();
             userId = taoNguoiDung(token, email, hoTen, matKhau, tenantId);
-            ganVaiTro(token, userId, ROLE_QUAN_TRI);
+            ganVaiTro(token, userId, vaiTro);
             return userId;
-        } catch (ResponseStatusException e) {
-            throw e; // 409 đã được xử lý ở taoNguoiDung
-        } catch (RestClientException e) {
-            log.error("Keycloak Admin API lỗi: {}", e.getMessage());
-            xoaNguoiDungNeuCo(userId); // dọn nếu đã lỡ tạo user mà gán vai trò thất bại
+        } catch (RuntimeException e) {
+            xoaNguoiDungNeuCo(userId);
+            if (e instanceof ResponseStatusException status && status.getStatusCode() == HttpStatus.CONFLICT) {
+                throw status;
+            }
+            log.error("Keycloak Admin API lỗi: {}", e.getClass().getSimpleName());
             throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Không tạo được tài khoản trên hệ thống định danh");
         }
     }
@@ -72,7 +83,7 @@ public class KeycloakAdminClient {
                     .retrieve()
                     .toBodilessEntity();
         } catch (RuntimeException e) {
-            log.error("Không xoá được người dùng Keycloak {} khi bù trừ: {}", userId, e.getMessage());
+            log.error("Không xoá được người dùng Keycloak {} khi bù trừ: {}", userId, e.getClass().getSimpleName());
         }
     }
 
@@ -91,14 +102,23 @@ public class KeycloakAdminClient {
     }
 
     private UUID taoNguoiDung(String token, String email, String hoTen, String matKhau, UUID tenantId) {
-        Map<String, Object> body = Map.of(
+        Map<String, Object> body = new HashMap<>(Map.of(
                 "username", email,
                 "email", email,
                 "firstName", hoTen,
                 "enabled", true,
-                "emailVerified", true, // môi trường dev chưa có SMTP; production nên xác minh email
-                "attributes", Map.of("tenant_id", List.of(tenantId.toString())),
-                "credentials", List.of(Map.of("type", "password", "value", matKhau, "temporary", false)));
+                "emailVerified", false,
+                "attributes", Map.of("tenant_id", List.of(tenantId.toString()))));
+        if (matKhau == null) {
+            String[] name = hoTen.split("\\s+", 2);
+            if (name.length == 2) {
+                body.put("firstName", name[1]);
+                body.put("lastName", name[0]);
+            }
+            body.put("requiredActions", List.of("VERIFY_EMAIL", "UPDATE_PASSWORD"));
+        } else {
+            body.put("credentials", List.of(Map.of("type", "password", "value", matKhau, "temporary", false)));
+        }
 
         ResponseEntity<Void> res = http.post()
                 .uri("/admin/realms/{realm}/users", props.realm())
@@ -132,5 +152,89 @@ public class KeycloakAdminClient {
                 .body(List.of(role))
                 .retrieve()
                 .toBodilessEntity();
+    }
+
+    public record TrangThai(boolean enabled, boolean emailVerified, boolean choDatMatKhau, String email) {}
+
+    public Map<String, TrangThai> trangThaiTrungTam(UUID tenantId) {
+        return goi(() -> {
+            String token = layTokenQuanTri();
+            var result = new HashMap<String, TrangThai>();
+            for (int first = 0; first < 5000; first += 100) {
+                int offset = first;
+                JsonNode page = http.get().uri(builder -> builder.path("/admin/realms/{realm}/users")
+                        .queryParam("q", "tenant_id:" + tenantId).queryParam("first", offset).queryParam("max", 100)
+                        .queryParam("briefRepresentation", false).build(props.realm()))
+                        .headers(h -> h.setBearerAuth(token)).retrieve().body(JsonNode.class);
+                if (page == null || !page.isArray()) throw new IllegalStateException("Thiếu dữ liệu Keycloak");
+                for (JsonNode node : page) {
+                    if (thuocTrungTam(node, tenantId)) result.put(node.path("id").asText(), trangThai(node));
+                }
+                if (page.size() < 100) break;
+            }
+            return result;
+        });
+    }
+
+    public void guiLienKet(UUID id, UUID tenantId, String email, boolean datLaiMatKhau) {
+        goi(() -> {
+            String token = layTokenQuanTri();
+            TrangThai status = trangThai(timTaiKhoan(token, id, tenantId));
+            if (!status.enabled() || !email.equalsIgnoreCase(status.email()) || status.emailVerified() != datLaiMatKhau)
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "Trạng thái hoặc email định danh đã thay đổi. Hãy tải lại danh sách.");
+            var actions = datLaiMatKhau ? List.of("UPDATE_PASSWORD") : List.of("VERIFY_EMAIL", "UPDATE_PASSWORD");
+            http.put().uri(builder -> builder.path("/admin/realms/{realm}/users/{id}/execute-actions-email")
+                    .queryParam("client_id", "edunest-web").queryParam("lifespan", 3600).build(props.realm(), id))
+                    .headers(h -> h.setBearerAuth(token)).contentType(MediaType.APPLICATION_JSON).body(actions)
+                    .retrieve().toBodilessEntity();
+            return null;
+        });
+    }
+
+    public void doiKichHoat(UUID id, UUID tenantId, boolean enabled) {
+        goi(() -> {
+            String token = layTokenQuanTri();
+            timTaiKhoan(token, id, tenantId);
+            http.put().uri("/admin/realms/{realm}/users/{id}", props.realm(), id)
+                    .headers(h -> h.setBearerAuth(token)).contentType(MediaType.APPLICATION_JSON)
+                    .body(Map.of("enabled", enabled)).retrieve().toBodilessEntity();
+            if (!enabled) http.post().uri("/admin/realms/{realm}/users/{id}/logout", props.realm(), id)
+                    .headers(h -> h.setBearerAuth(token)).retrieve().toBodilessEntity();
+            return null;
+        });
+    }
+
+    private JsonNode timTaiKhoan(String token, UUID id, UUID tenantId) {
+        var node = http.get().uri("/admin/realms/{realm}/users/{id}", props.realm(), id)
+                .headers(h -> h.setBearerAuth(token)).retrieve()
+                .onStatus(status -> status.value() == 404, (request, response) -> {
+                    throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy định danh");
+                }).body(JsonNode.class);
+        if (node == null || !thuocTrungTam(node, tenantId) || !id.toString().equals(node.path("id").asText()))
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy định danh của trung tâm");
+        return node;
+    }
+
+    private static boolean thuocTrungTam(JsonNode node, UUID tenantId) {
+        var attribute = node.path("attributes").path("tenant_id");
+        return attribute.isArray() && attribute.size() == 1 && tenantId.toString().equals(attribute.path(0).asText());
+    }
+
+    private static TrangThai trangThai(JsonNode node) {
+        boolean needsPassword = false;
+        for (JsonNode action : node.path("requiredActions")) {
+            if ("UPDATE_PASSWORD".equals(action.asText())) needsPassword = true;
+        }
+        return new TrangThai(node.path("enabled").asBoolean(), node.path("emailVerified").asBoolean(),
+                needsPassword, node.path("email").asText());
+    }
+
+    private static <T> T goi(java.util.function.Supplier<T> request) {
+        try {
+            return request.get();
+        } catch (RestClientException e) {
+            log.warn("Không gọi được Keycloak Admin API: {}", e.getClass().getSimpleName());
+            throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Dịch vụ định danh hoặc gửi email chưa phản hồi");
+        }
     }
 }

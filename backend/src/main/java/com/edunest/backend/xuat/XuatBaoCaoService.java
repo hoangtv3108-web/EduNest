@@ -24,6 +24,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
@@ -77,7 +78,7 @@ public class XuatBaoCaoService {
 
     // ---------------------------------------------------------------- 3.4
 
-    @Transactional
+    @Transactional(isolation = Isolation.REPEATABLE_READ)
     public XuatFile xuatDoanhThuExcel(YearMonth thang) {
         DoanhThuThangResponse tong = baoCao.doanhThuThang(thang);
         List<DongHoaDonBaoCao> dong = baoCao.chiTietHoaDon(thang);

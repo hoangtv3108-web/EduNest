@@ -17,14 +17,25 @@ interface DataTableProps<T> {
     pageSize?: number
     empty?: string
     label: string
+    server?: {
+        page: number
+        total: number
+        sortKey: string
+        dir: 'asc' | 'desc'
+        onPage: (page: number) => void
+        onSort: (key: string) => void
+    }
 }
 
-export default function DataTable<T>({ columns, rows, rowKey, pageSize = 5, empty = 'Không có dữ liệu', label }: DataTableProps<T>) {
-    const [sortKey, setSortKey] = useState<string | null>(null)
-    const [dir, setDir] = useState<'asc' | 'desc'>('asc')
+export default function DataTable<T>({ columns, rows, rowKey, pageSize = 5, empty = 'Không có dữ liệu', label, server }: DataTableProps<T>) {
+    const [localSortKey, setSortKey] = useState<string | null>(null)
+    const [localDir, setDir] = useState<'asc' | 'desc'>('asc')
     const [page, setPage] = useState(0)
+    const sortKey = server?.sortKey ?? localSortKey
+    const dir = server?.dir ?? localDir
 
     const sorted = useMemo(() => {
+        if (server) return rows
         const col = columns.find((c) => c.key === sortKey)
         if (!col?.sort) return rows
         const f = col.sort
@@ -35,14 +46,20 @@ export default function DataTable<T>({ columns, rows, rowKey, pageSize = 5, empt
             if (typeof x === 'number' && typeof y === 'number') return (x - y) * k
             return String(x).localeCompare(String(y), 'vi') * k
         })
-    }, [rows, columns, sortKey, dir])
+    }, [rows, columns, sortKey, dir, server])
 
-    const soTrang = Math.max(1, Math.ceil(sorted.length / pageSize))
-    const trang = Math.min(page, soTrang - 1)
+    const total = server?.total ?? sorted.length
+    const soTrang = Math.max(1, Math.ceil(total / pageSize))
+    const trang = Math.min(server?.page ?? page, soTrang - 1)
     const tu = trang * pageSize
-    const hienThi = sorted.slice(tu, tu + pageSize)
+    const hienThi = server ? rows : sorted.slice(tu, tu + pageSize)
+    const doiTrang = server?.onPage ?? setPage
 
     function doiSapXep(key: string) {
+        if (server) {
+            server.onSort(key)
+            return
+        }
         if (sortKey === key) setDir((d) => (d === 'asc' ? 'desc' : 'asc'))
         else {
             setSortKey(key)
@@ -53,7 +70,7 @@ export default function DataTable<T>({ columns, rows, rowKey, pageSize = 5, empt
 
     return (
         <div className="ax-table-wrap">
-            <div className="ax-table-scroll">
+            <div className="ax-table-scroll" tabIndex={0} role="region" aria-label={`${label} · cuộn bảng`}>
                 <table className="ax-table" aria-label={label}>
                     <thead>
                         <tr>
@@ -96,17 +113,17 @@ export default function DataTable<T>({ columns, rows, rowKey, pageSize = 5, empt
                     </tbody>
                 </table>
             </div>
-            {sorted.length > pageSize && (
+            {total > pageSize && (
                 <div className="ax-pager">
                     <span>
-                        {tu + 1}–{Math.min(tu + pageSize, sorted.length)} / {sorted.length}
+                        {tu + 1}–{Math.min(tu + pageSize, total)} / {total}
                     </span>
                     <div className="ax-pager-btns">
-                        <button type="button" className="ax-icon-btn" aria-label="Trang trước" disabled={trang === 0} onClick={() => setPage(trang - 1)}>
+                        <button type="button" className="ax-icon-btn" aria-label="Trang trước" disabled={trang === 0} onClick={() => doiTrang(trang - 1)}>
                             <ChevronLeft size={16} />
                         </button>
                         <span>Trang {trang + 1}/{soTrang}</span>
-                        <button type="button" className="ax-icon-btn" aria-label="Trang sau" disabled={trang >= soTrang - 1} onClick={() => setPage(trang + 1)}>
+                        <button type="button" className="ax-icon-btn" aria-label="Trang sau" disabled={trang >= soTrang - 1} onClick={() => doiTrang(trang + 1)}>
                             <ChevronRight size={16} />
                         </button>
                     </div>

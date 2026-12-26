@@ -1,0 +1,37 @@
+services:
+  db:
+    mem_limit: 768m
+  keycloak:
+    mem_limit: 1100m
+    ports: !reset []
+    environment:
+      KC_HOSTNAME: ""
+      KC_HOSTNAME_URL: https://auth.phase6.localhost:18443
+      KC_HOSTNAME_ADMIN_URL: https://auth.phase6.localhost:18443
+      JAVA_OPTS_KC_HEAP: -Xms128m -Xmx640m
+  backend:
+    image: ${PHASE6_CONTAINER_BACKEND_IMAGE:-edunest-phase6-lab-backend:latest}
+    mem_limit: 768m
+    environment:
+      MANAGEMENT_HEALTH_MAIL_ENABLED: "false"
+      NOTIFICATION_ENABLED: "false"
+      NOTIFICATION_SCHEDULER_ENABLED: "false"
+      SMS_ENABLED: "false"
+      EMAIL_FALLBACK_ENABLED: "false"
+  frontend:
+    image: edunest-phase6-lab-frontend:latest
+    mem_limit: 128m
+  caddy:
+    mem_limit: 128m
+    ports: !override
+      - "127.0.0.1:18443:443"
+    volumes:
+      - ./infra/performance/Caddyfile.loopback:/etc/caddy/Caddyfile:ro
+    networks:
+      - default
+      - gateway
+
+networks:
+  default:
+    internal: true
+  gateway: {}

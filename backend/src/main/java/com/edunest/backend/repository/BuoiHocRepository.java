@@ -14,9 +14,22 @@ import java.util.UUID;
 @Repository
 public interface BuoiHocRepository extends JpaRepository<BuoiHoc, UUID> {
 
-    List<BuoiHoc> findByLopIdOrderByNgayHocAscGioBatDauAsc(UUID lopId);
+    @Query("SELECT b FROM BuoiHoc b WHERE b.lopId = :lopId AND b.trangThai <> 'REPLACED' ORDER BY b.ngayHoc, b.gioBatDau")
+    List<BuoiHoc> findByLopIdOrderByNgayHocAscGioBatDauAsc(@Param("lopId") UUID lopId);
 
     long countByLopId(UUID lopId);
+
+    long countByLopIdAndTrangThai(UUID lopId, String trangThai);
+
+    @Query("""
+        SELECT count(lopMoi) > 0 FROM BuoiHoc lopMoi, BuoiHoc buoiDaCo, Lop lopDaCo
+        WHERE lopMoi.lopId = :lopId AND lopDaCo.id = buoiDaCo.lopId
+          AND lopMoi.trangThai = 'ACTIVE' AND buoiDaCo.trangThai = 'ACTIVE'
+          AND lopDaCo.id <> :lopId AND lopDaCo.giaoVienId = :giaoVien
+          AND lopMoi.ngayHoc = buoiDaCo.ngayHoc
+          AND lopMoi.gioBatDau < buoiDaCo.gioKetThuc AND lopMoi.gioKetThuc > buoiDaCo.gioBatDau
+        """)
+    boolean coLichTrungKhiPhanCong(@Param("lopId") UUID lopId, @Param("giaoVien") UUID giaoVienId);
 
     boolean existsByLopIdAndNgayHocAndGioBatDau(UUID lopId, LocalDate ngayHoc, LocalTime gioBatDau);
 
@@ -26,7 +39,7 @@ public interface BuoiHocRepository extends JpaRepository<BuoiHoc, UUID> {
      */
     @Query("""
         SELECT b FROM BuoiHoc b 
-        WHERE b.lopId = :lopId 
+        WHERE b.lopId = :lopId AND b.trangThai = 'ACTIVE'
           AND b.ngayHoc = :ngayHoc 
           AND (:excludeId IS NULL OR b.id <> :excludeId)
           AND (b.gioBatDau < :gioKetThuc AND b.gioKetThuc > :gioBatDau)
@@ -46,7 +59,7 @@ public interface BuoiHocRepository extends JpaRepository<BuoiHoc, UUID> {
     @Query("""
         SELECT b FROM BuoiHoc b 
         JOIN Lop l ON b.lopId = l.id 
-        WHERE l.giaoVienId = :giaoVienId 
+        WHERE l.giaoVienId = :giaoVienId AND b.trangThai = 'ACTIVE'
           AND b.ngayHoc = :ngayHoc 
           AND (:excludeId IS NULL OR b.id <> :excludeId)
           AND (b.gioBatDau < :gioKetThuc AND b.gioKetThuc > :gioBatDau)

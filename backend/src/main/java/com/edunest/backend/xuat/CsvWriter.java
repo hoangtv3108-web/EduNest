@@ -1,6 +1,7 @@
 package com.edunest.backend.xuat;
 
 import java.util.List;
+import java.util.regex.Pattern;
 
 /**
  * Ghi CSV theo RFC 4180: ngăn cách bằng dấu phẩy, xuống dòng CRLF, ô chứa dấu
@@ -16,6 +17,9 @@ import java.util.List;
 public final class CsvWriter {
 
     private static final String CRLF = "\r\n";
+
+    private static final Pattern FORMULA_PREFIX = Pattern.compile(
+            "^(?:[\\t\\r\\n]|[\\s\\p{Z}\\uFEFF]*[=+@＝＋－＠-])");
 
     private CsvWriter() {
     }
@@ -39,7 +43,6 @@ public final class CsvWriter {
     }
 
     static String chongCongThuc(String s) {
-        char c = s.charAt(0);
-        return (c == '=' || c == '+' || c == '-' || c == '@' || c == '\t' || c == '\r') ? "'" + s : s;
+        return FORMULA_PREFIX.matcher(s).find() ? "'" + s : s;
     }
 }

@@ -1,0 +1,19 @@
+{
+	admin off
+	auto_https disable_redirects
+	skip_install_trust
+}
+
+https://{$PHASE8C_APP_HOST} {
+	tls internal
+	@probe path /__phase8c
+	respond @probe "EduNest Phase 8C app fixture" 200
+	respond 404
+}
+
+https://{$PHASE8C_AUTH_HOST} {
+	tls internal
+	@probe path /__phase8c
+	respond @probe "EduNest Phase 8C auth fixture" 200
+	respond 404
+}

@@ -1,0 +1,18 @@
+{
+	admin off
+	auto_https disable_redirects
+}
+
+https://edunest-app.duckdns.org {
+	tls /certificates/edunest-app.duckdns.org.crt /certificates/edunest-app.duckdns.org.key
+	@probe path /__phase8c
+	respond @probe "EduNest Phase 8C app fixture" 200
+	respond 404
+}
+
+https://edunest-auth.duckdns.org {
+	tls /certificates/edunest-auth.duckdns.org.crt /certificates/edunest-auth.duckdns.org.key
+	@probe path /__phase8c
+	respond @probe "EduNest Phase 8C auth fixture" 200
+	respond 404
+}

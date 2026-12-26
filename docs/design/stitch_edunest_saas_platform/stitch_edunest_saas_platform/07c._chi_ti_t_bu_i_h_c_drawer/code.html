@@ -1,0 +1,216 @@
+<!DOCTYPE html><html lang="vi"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chi tiết Buổi học (Drawer) — EduNest Signature</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#2856D9',
+        'on-primary': '#FFFFFF',
+        'primary-soft': '#EFF0FF',
+        'on-primary-soft': '#1E3FA8',
+        'navy': '#14243D',
+        'on-navy': '#FFFFFF',
+        'navy-soft': '#21314A',
+        'surface': '#F6F5F0',
+        'surface-lowest': '#FFFFFF',
+        'surface-low': '#F2F1EC',
+        'surface-high': '#E3E3DE',
+        'on-surface': '#14243D',
+        'on-surface-muted': '#4B5565',
+        'outline': '#CBD2DE',
+        'outline-strong': '#8791A2',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-soft': '#DCFCE7',
+        'on-success-soft': '#14532D',
+        'warning': '#9B4500',
+        'on-warning': '#FFFFFF',
+        'warning-soft': '#FFEDE5',
+        'on-warning-soft': '#532200',
+        'error': '#B91C1C',
+        'on-error': '#FFFFFF',
+        'error-soft': '#FFEDEA',
+        'on-error-soft': '#690005',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'base': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+      },
+      fontFamily: {
+        'display': ['"Crimson Pro"', 'sans-serif'],
+        'headline': ['"Be Vietnam Pro"', 'sans-serif'],
+        'title': ['"Be Vietnam Pro"', 'sans-serif'],
+        'body': ['"Be Vietnam Pro"', 'sans-serif'],
+        'label': ['"Be Vietnam Pro"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-sm': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased min-h-[1024px] relative overflow-x-hidden" data-stitch-vh="min-h-[1024px]===min-h-screen">
+  <!-- Background Context: Weekly Schedule Shell -->
+  <div class="min-h-[1024px] flex opacity-55 pointer-events-none select-none" aria-hidden="true" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <aside class="w-60 shrink-0 bg-navy text-on-navy min-h-[1024px] hidden lg:flex flex-col justify-between border-r border-navy-soft p-base" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="font-headline text-headline-sm text-on-navy">EduNest · Anh ngữ Minh Trí</div>
+    </aside>
+    <div class="flex-1 min-w-0 flex flex-col">
+      <header class="bg-surface-lowest border-b border-outline px-lg py-md">
+        <h1 class="font-display text-headline-lg text-navy">Lịch học tuần</h1>
+      </header>
+      <main class="p-lg">
+        <div class="bg-surface-lowest border border-outline rounded-md p-lg h-96"></div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Backdrop -->
+  <div class="fixed inset-0 bg-navy/40 z-30 flex justify-end">
+    <!-- Right Slide-over Drawer -->
+    <aside role="dialog" aria-modal="true" aria-labelledby="drawer-title" class="w-full max-w-[480px] bg-surface-lowest h-full border-l border-outline shadow-xl flex flex-col justify-between overflow-y-auto">
+      <div class="flex flex-col">
+        <!-- Drawer Header -->
+        <div class="px-lg py-base border-b border-outline flex items-center justify-between gap-sm sticky top-0 bg-surface-lowest z-10">
+          <div>
+            <span class="inline-flex items-center gap-xs px-sm py-0.5 rounded bg-primary-soft text-on-primary-soft font-label text-label-sm mb-xs">
+              <span class="material-symbols-outlined text-[14px]" aria-hidden="true">schedule</span>
+              <span>Sắp diễn ra</span>
+            </span>
+            <h2 id="drawer-title" class="font-headline text-headline-md text-navy">Chi tiết buổi học</h2>
+          </div>
+          <button type="button" aria-label="Đóng chi tiết buổi học" class="w-11 h-11 rounded border border-outline flex items-center justify-center text-navy hover:bg-surface-low shrink-0">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <!-- Drawer Body -->
+        <div class="p-lg flex flex-col gap-lg">
+          <!-- Session Core Metadata -->
+          <section class="flex flex-col gap-sm">
+            <h3 class="font-headline text-headline-sm text-navy break-words">IELTS Foundation K14</h3>
+            <dl class="grid grid-cols-1 gap-sm p-base rounded bg-surface-low border border-outline">
+              <div class="flex items-start justify-between gap-sm">
+                <dt class="font-label text-label-md text-on-surface-muted">Thời gian</dt>
+                <dd class="font-mono text-mono-sm text-navy font-semibold text-right tabular-nums">Thứ Tư, 23/12/2026 · 17:45 – 19:15</dd>
+              </div>
+              <div class="flex items-start justify-between gap-sm">
+                <dt class="font-label text-label-md text-on-surface-muted">Giáo viên phụ trách</dt>
+                <dd class="font-body text-body-md text-navy font-medium text-right">Cô Trần Thu Hà</dd>
+              </div>
+              <div class="flex items-start justify-between gap-sm">
+                <dt class="font-label text-label-md text-on-surface-muted">Sĩ số lớp</dt>
+                <dd class="font-mono text-mono-sm text-navy text-right tabular-nums">12 học viên</dd>
+              </div>
+              <div class="flex items-start justify-between gap-sm">
+                <dt class="font-label text-label-md text-on-surface-muted">Nguồn lịch</dt>
+                <dd class="font-body text-body-sm text-on-surface-muted text-right">Sinh từ lịch cố định (Thứ 2, Thứ 4)</dd>
+              </div>
+            </dl>
+          </section>
+
+          <!-- Primary Operational Actions -->
+          <section class="flex flex-col gap-xs">
+            <div class="font-label text-label-md text-on-surface-muted">Thao tác vận hành</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-sm">
+              <button type="button" class="min-h-11 px-base rounded bg-primary text-on-primary font-label text-label-lg flex items-center justify-center gap-xs hover:bg-navy transition-colors">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">fact_check</span>
+                <span>Điểm danh buổi này</span>
+              </button>
+              <button type="button" class="min-h-11 px-base rounded border border-outline bg-surface-lowest text-navy font-label text-label-lg flex items-center justify-center gap-xs hover:bg-surface-low">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit_calendar</span>
+                <span>Sửa giờ / Ghi chú</span>
+              </button>
+            </div>
+          </section>
+
+          <!-- Notes -->
+          <section class="flex flex-col gap-xs">
+            <label for="session-note" class="font-label text-label-lg text-navy">Ghi chú buổi học</label>
+            <textarea id="session-note" rows="2" class="w-full p-md rounded bg-surface-low border border-outline text-body-md text-navy focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">Ôn tập Listening Section 2 &amp; kiểm tra từ vựng Unit 4.</textarea>
+          </section>
+
+          <!-- Emergency Cancellation Section -->
+          <section class="p-base rounded bg-error-soft/40 border border-error/25 flex flex-col gap-sm">
+            <div class="flex items-start gap-sm">
+              <span class="material-symbols-outlined text-[20px] text-error shrink-0 mt-0.5" aria-hidden="true">event_busy</span>
+              <div>
+                <h4 class="font-label text-label-lg text-on-error-soft">Xử lý nghỉ đột xuất / Hủy buổi</h4>
+                <p class="font-body text-body-sm text-on-error-soft mt-xs">Chỉ hủy duy nhất buổi học này. Lớp học vẫn hoạt động bình thường và các buổi khác trong tuần không bị ảnh hưởng.</p>
+              </div>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-sm pt-xs">
+              <button type="button" class="min-h-11 px-md rounded border border-error/40 bg-surface-lowest text-error font-label text-label-lg hover:bg-error-soft flex-1">Hủy buổi học</button>
+              <button type="button" class="min-h-11 px-md rounded bg-navy text-on-navy font-label text-label-lg hover:bg-navy-soft flex-1">Hủy &amp; xếp lịch học bù</button>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- Drawer Footer -->
+      <div class="px-lg py-base border-t border-outline bg-surface-low flex items-center justify-end gap-sm">
+        <button type="button" class="min-h-11 px-base rounded border border-outline bg-surface-lowest text-navy font-label text-label-lg hover:bg-surface-low">Đóng</button>
+      </div>
+    </aside>
+  </div>
+
+
+</body></html>

@@ -1,6 +1,7 @@
 package com.edunest.backend.dto;
 
 import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import java.time.LocalDate;
@@ -16,11 +17,13 @@ public class SinhBuoiHocRequest {
     private int soBuoi;
 
     @NotEmpty(message = "Vui lòng chọn ít nhất một thứ trong tuần")
-    private List<Integer> thuTrongTuan; // 1 = Thứ Hai, 2 = Thứ Ba, ..., 7 = Chủ Nhật
+    private List<@NotNull @Min(1) @Max(7) Integer> thuTrongTuan; // 1 = Thứ Hai, 2 = Thứ Ba, ..., 7 = Chủ Nhật
 
     @NotNull(message = "Giờ bắt đầu không được để trống")
     private LocalTime gioBatDau;
 
+    @Min(1)
+    @Max(1439)
     private Integer thoiLuongPhut = 90; // Mặc định 90 phút nếu không truyền
     private LocalTime gioKetThuc;
 

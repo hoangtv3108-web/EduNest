@@ -1,73 +1,49 @@
 import { NavLink } from 'react-router-dom'
-import { ChevronLeft, ChevronRight, ExternalLink } from 'lucide-react'
-import { useSession } from '../../hooks/useSession'
-import { rutGonId } from '../../lib/format'
-import { navChoVaiTro } from './nav'
+import { Building2, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react'
+import type { VaiTro } from '../../types'
+import Brand from '../Brand'
+import { navChoVaiTro, TRANG_CHU } from './nav'
 
-interface SidebarProps {
-    collapsed: boolean
-    onToggle: () => void
-}
-
-export default function Sidebar({ collapsed, onToggle }: SidebarProps) {
-    const s = useSession()
-    const items = navChoVaiTro(s.role)
-
+export default function Sidebar({ role, tenantName, collapsed = false, onToggle, onClose }: {
+    role: VaiTro
+    tenantName: string
+    collapsed?: boolean
+    onToggle?: () => void
+    onClose?: () => void
+}) {
+    const items = navChoVaiTro(role)
+    const groups = [...new Set(items.map((item) => item.group))]
     return (
         <aside className="ax-sidebar" aria-label="Menu chính">
-            <div className="ax-brand">
-                <span className="ax-brand-logo" aria-hidden="true">e</span>
-                <span className="ax-label ax-brand-name">EduNest</span>
+            <Brand to={TRANG_CHU[role]} />
+            <div className="ax-tenant" title={tenantName}>
+                <span className="ax-tenant-icon tone-primary"><Building2 aria-hidden="true" size={16} /></span>
+                <div className="ax-tenant-copy">
+                    <strong className="ax-tenant-name">{tenantName}</strong>
+                    <small>Trung tâm hiện tại</small>
+                </div>
             </div>
-
-            <div className="ax-tenant" title={s.tenantName}>
-                <span className="ax-label ax-tenant-eyebrow">Không gian làm việc</span>
-                <span className="ax-label ax-tenant-name">{s.tenantName}</span>
-                <span className="ax-label ax-tenant-meta">
-                    {s.tenantCode && <>{s.tenantCode} · </>}
-                    <span title={s.tenantId}>{rutGonId(s.tenantId)}</span>
-                </span>
-            </div>
-
-            <nav className="ax-nav">
-                <p className="ax-nav-title ax-label">Quản lý trung tâm</p>
-                <ul>
-                    {items.map((it) => (
-                        <li key={it.to}>
-                            <NavLink to={it.to} end={it.end} className={({ isActive }) => `ax-nav-link${isActive ? ' is-active' : ''}`} title={it.label}>
-                                <it.icon size={18} aria-hidden="true" />
-                                <span className="ax-label">{it.label}</span>
-                            </NavLink>
-                        </li>
-                    ))}
-                </ul>
-                {s.role === 'ADMIN' && (
-                    <>
-                        <p className="ax-nav-title ax-label">Hệ thống</p>
-                        <ul>
-                            <li>
-                                <NavLink to="/legacy" className="ax-nav-link" title="Giao diện cũ, đầy đủ chức năng">
-                                    <ExternalLink size={18} aria-hidden="true" />
-                                    <span className="ax-label">Giao diện cũ (đầy đủ)</span>
+            <nav className="ax-nav" aria-label="Điều hướng nghiệp vụ">
+                {groups.map((group) => (
+                    <section key={group} aria-label={group}>
+                        <p className="ax-nav-title ax-label" aria-hidden="true">{group}</p>
+                        <ul>{items.filter((item) => item.group === group).map((item) => (
+                            <li key={item.to}>
+                                <NavLink to={item.to} end title={item.label} aria-label={item.label}
+                                    className={({ isActive }) => `ax-nav-link${isActive ? ' is-active' : ''}`} onClick={onClose}>
+                                    <item.icon size={17} aria-hidden="true" />
+                                    <span className="ax-label">{item.label}</span>
                                 </NavLink>
                             </li>
-                        </ul>
-                    </>
-                )}
+                        ))}</ul>
+                    </section>
+                ))}
             </nav>
-
-            <div className="ax-sidebar-promo ax-label">
-                <strong>Trung tâm luôn trong tầm tay</strong>
-                <span>Dữ liệu riêng biệt. Vận hành an tâm.</span>
-            </div>
-
             <div className="ax-sidebar-foot">
-                <span className={`ax-conn ${s.isDemo ? 'is-demo' : 'is-live'}`}>
-                    <span className="ax-dot" aria-hidden="true" />
-                    <span className="ax-label">{s.isDemo ? 'Dữ liệu demo' : 'Đã kết nối'}</span>
-                </span>
-                <button type="button" className="ax-icon-btn ax-only-desktop" onClick={onToggle} aria-label={collapsed ? 'Mở rộng menu' : 'Thu gọn menu'}>
-                    {collapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
+                <button type="button" className="ax-icon-btn" onClick={onClose ?? onToggle}
+                    title={onClose ? 'Đóng menu' : collapsed ? 'Mở rộng menu' : 'Thu gọn menu'}
+                    aria-label={onClose ? 'Đóng menu' : collapsed ? 'Mở rộng menu' : 'Thu gọn menu'}>
+                    {onClose ? <X size={18} /> : collapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
                 </button>
             </div>
         </aside>

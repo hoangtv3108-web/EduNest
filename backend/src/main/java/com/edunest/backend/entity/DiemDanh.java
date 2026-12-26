@@ -10,6 +10,12 @@ import java.util.UUID;
 })
 public class DiemDanh {
 
+    @Version
+    @Column(name = "version", nullable = false)
+    private int version;
+
+    public int getVersion() { return version; }
+
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
     private UUID id;

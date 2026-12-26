@@ -1,0 +1,74 @@
+# Apply last, after the production and 2 GiB files.
+services:
+  keycloak:
+    command: [start, --optimized, --import-realm]
+    ports: !reset []
+    environment: !override
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://db:5432/keycloak
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?Set the Keycloak database password}
+      KC_HOSTNAME: https://auth.edunest.test
+      KC_HOSTNAME_STRICT: 'true'
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: 'true'
+      KC_HTTP_ENABLED: 'true'
+      KC_HTTP_MANAGEMENT_SCHEME: http
+      KC_PROXY_HEADERS: xforwarded
+      KC_PROXY_TRUSTED_ADDRESSES: 172.29.246.2
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN_USER:-edunest-admin}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?Set the pilot administrator password}
+      APP_URL: https://app.edunest.test
+      KC_BACKEND_CLIENT_SECRET: ${KEYCLOAK_CLIENT_SECRET:?Set the backend client secret}
+      JAVA_OPTS_KC_HEAP: -Xms96m -Xmx320m
+      JAVA_OPTS_APPEND: -XX:ActiveProcessorCount=2
+      KC_DB_POOL_INITIAL_SIZE: '2'
+      KC_DB_POOL_MIN_SIZE: '2'
+      KC_DB_POOL_MAX_SIZE: '8'
+      KC_HTTP_POOL_MAX_THREADS: '24'
+      SMTP_HOST: 127.0.0.1
+      SMTP_PORT: '9'
+      SMTP_USER: fixture
+      SMTP_PASSWORD: ''
+      SMTP_FROM: no-reply@example.invalid
+    networks:
+      default: {}
+      demo_proxy:
+        ipv4_address: 172.29.246.3
+
+  backend:
+    environment:
+      KEYCLOAK_ISSUER_URI: https://auth.edunest.test/realms/edunest
+      NOTIFICATION_ENABLED: 'false'
+      NOTIFICATION_SCHEDULER_ENABLED: 'false'
+      SMS_ENABLED: 'false'
+      EMAIL_FALLBACK_ENABLED: 'false'
+      SMTP_HOST: 127.0.0.1
+      SMTP_PORT: '9'
+      SMTP_USER: ''
+      SMTP_PASSWORD: ''
+      SMS_TWILIO_ACCOUNT_SID: ''
+      SMS_TWILIO_API_KEY: ''
+      SMS_TWILIO_API_SECRET: ''
+      MANAGEMENT_HEALTH_MAIL_ENABLED: 'false'
+
+  frontend:
+    environment:
+      AUTH_DOMAIN: auth.edunest.test
+    networks:
+      default: {}
+      demo_proxy:
+        ipv4_address: 172.29.246.4
+
+  caddy:
+    ports: !override ['127.0.0.1:443:443/tcp']
+    volumes:
+      - ./infra/caddy/Caddyfile.aws-demo:/etc/caddy/Caddyfile:ro
+    networks:
+      demo_proxy:
+        ipv4_address: 172.29.246.2
+
+networks:
+  demo_proxy:
+    ipam:
+      config:
+        - subnet: 172.29.246.0/28

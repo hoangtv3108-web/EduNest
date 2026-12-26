@@ -1,4 +1,4 @@
-FROM node:20-alpine AS build
+FROM node:24-alpine AS build
 WORKDIR /app
 # Địa chỉ Keycloak mà TRÌNH DUYỆT truy cập được; được nướng vào bundle lúc build.
 ARG VITE_KEYCLOAK_URL
@@ -8,7 +8,8 @@ RUN npm ci
 COPY . .
 RUN npm run build
 
-FROM nginx:alpine
+FROM nginx:alpine@sha256:25a0ee122bb000ec1286aa01f6dd34c8e01fb1a2c730e723398c513093cdc2c8
+RUN apk upgrade --no-cache
 # NGINX_MODE=dev  -> HTTPS tự ký trên 443 (docker-compose.yml)
 # NGINX_MODE=prod -> HTTP nội bộ sau Caddy, có CSP + giới hạn tần suất (docker-compose.prod.yml)
 ARG NGINX_MODE=dev

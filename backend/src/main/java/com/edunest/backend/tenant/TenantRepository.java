@@ -43,13 +43,16 @@ public class TenantRepository {
 
     /** Không có WHERE: nhờ RLS chỉ còn đúng 1 hàng là trung tâm của người đang gọi. */
     @Transactional(readOnly = true)
-    public Optional<TenantInfo> timTrungTamHienTai() {
-        return jdbc.sql("SELECT id, ten_trung_tam, trang_thai, ngay_tao FROM tenant")
+    public Optional<TenantInfo> timTrungTamHienTai(String subject) {
+        return jdbc.sql("""
+                SELECT t.id, t.ten_trung_tam, t.trang_thai, t.ngay_tao, a.ho_ten
+                FROM tenant t LEFT JOIN tai_khoan a ON a.tenant_id = t.id AND a.keycloak_sub = :sub
+                """).param("sub", subject)
                 .query((rs, rowNum) -> new TenantInfo(
                         rs.getObject("id", UUID.class),
                         rs.getString("ten_trung_tam"),
                         rs.getString("trang_thai"),
-                        rs.getTimestamp("ngay_tao").toLocalDateTime()))
+                        rs.getTimestamp("ngay_tao").toLocalDateTime(), rs.getString("ho_ten")))
                 .optional();
     }
 }

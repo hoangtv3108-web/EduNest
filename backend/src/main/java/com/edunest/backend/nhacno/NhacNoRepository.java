@@ -2,7 +2,6 @@ package com.edunest.backend.nhacno;
 
 import java.time.LocalDate;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
@@ -29,14 +28,14 @@ public class NhacNoRepository {
     public List<ThongTinNhac> timHoaDonDenHan(LocalDate tu, LocalDate den) {
         return jdbc.sql("""
                 SELECT hd.id, tn.ten_trung_tam, ph.ho_ten AS ten_phu_huynh, ph.email, ph.sdt_zalo,
-                       hv.ho_ten AS ten_hoc_vien, l.ten_lop, hd.ky_hoc_phi, hd.so_tien, hd.han_dong
-                FROM hoa_don_hoc_phi hd
+                       hv.ho_ten AS ten_hoc_vien, l.ten_lop, hd.ky_hoc_phi, hd.con_no AS so_tien, hd.han_dong
+                FROM hoa_don_so_du hd
                 JOIN ghi_danh gd ON gd.id = hd.ghi_danh_id
                 JOIN hoc_vien hv ON hv.id = gd.hoc_vien_id
                 JOIN lop l ON l.id = gd.lop_id
                 JOIN tenant tn ON tn.id = hd.tenant_id
                 LEFT JOIN phu_huynh ph ON ph.id = hv.phu_huynh_id
-                WHERE hd.trang_thai = 'CHUA_THANH_TOAN'
+                WHERE hd.trang_thai IN ('CHUA_THANH_TOAN','DA_THANH_TOAN') AND hd.con_no > 0
                   AND hd.han_dong BETWEEN :tu AND :den
                 ORDER BY hd.han_dong, hv.ho_ten
                 """)
@@ -56,61 +55,17 @@ public class NhacNoRepository {
                 .list();
     }
 
-    /**
-     * Đã nhắc xong hoặc đang có tiến trình khác nhắc hóa đơn này qua kênh này (bất
-     * kể ngày nào).
-     */
-    public boolean daNhacHoacDangNhac(UUID hoaDonId, KenhGui kenh) {
-        Integer n = jdbc.sql("""
-                SELECT count(*) FROM lich_su_nhac_no
-                WHERE hoa_don_id = :hd AND kenh_gui = :kenh AND trang_thai IN ('DANG_GUI', 'DA_GUI')
-                """)
-                .param("hd", hoaDonId)
-                .param("kenh", kenh.name())
-                .query(Integer.class).single();
-        return n != null && n > 0;
-    }
-
-    public int demLanLoi(UUID hoaDonId, KenhGui kenh) {
-        Integer n = jdbc.sql("""
-                SELECT count(*) FROM lich_su_nhac_no
-                WHERE hoa_don_id = :hd AND kenh_gui = :kenh AND trang_thai = 'LOI'
-                """)
-                .param("hd", hoaDonId)
-                .param("kenh", kenh.name())
-                .query(Integer.class).single();
-        return n == null ? 0 : n;
-    }
-
-    /**
-     * "Giành quyền gửi": chèn dòng DANG_GUI. Ràng buộc UNIQUE (hoa_don_id,
-     * kenh_gui, ngay_nhac) bảo đảm
-     * chỉ MỘT tiến trình (kể cả nhiều instance) chèn được; tiến trình còn lại nhận
-     * về rỗng và phải bỏ qua.
-     */
-    public Optional<UUID> gianhQuyenGui(UUID tenantId, UUID hoaDonId, LocalDate ngayNhac, KenhGui kenh,
-            String nguoiNhan) {
+    public boolean hoaDonVanCanNhac(ThongTinNhac snapshot) {
+        if (jdbc.sql("SELECT id FROM hoa_don_hoc_phi WHERE id=:hd FOR UPDATE")
+                .param("hd",snapshot.hoaDonId()).query(UUID.class).optional().isEmpty()) return false;
         return jdbc.sql("""
-                INSERT INTO lich_su_nhac_no (tenant_id, hoa_don_id, ngay_nhac, kenh_gui, trang_thai, nguoi_nhan)
-                VALUES (:tenant, :hd, :ngay, :kenh, 'DANG_GUI', :nguoiNhan)
-                ON CONFLICT (hoa_don_id, kenh_gui, ngay_nhac) DO NOTHING
-                RETURNING id
+                SELECT id FROM hoa_don_so_du
+                WHERE id = :hd AND trang_thai IN ('CHUA_THANH_TOAN','DA_THANH_TOAN')
+                  AND han_dong = :hanDong AND con_no = :soTien AND con_no > 0
                 """)
-                .param("tenant", tenantId)
-                .param("hd", hoaDonId)
-                .param("ngay", ngayNhac)
-                .param("kenh", kenh.name())
-                .param("nguoiNhan", nguoiNhan)
-                .query((rs, n) -> rs.getObject(1, UUID.class))
-                .optional();
-    }
-
-    public void capNhatKetQua(UUID id, String trangThai, String chiTietLoi) {
-        jdbc.sql("UPDATE lich_su_nhac_no SET trang_thai = :tt, chi_tiet_loi = :loi WHERE id = :id")
-                .param("tt", trangThai)
-                .param("loi", chiTietLoi)
-                .param("id", id)
-                .update();
+                .param("hd", snapshot.hoaDonId()).param("hanDong", snapshot.hanDong())
+                .param("soTien", snapshot.soTien())
+                .query(UUID.class).optional().isPresent();
     }
 
     public List<LichSuNhacNoResponse> layLichSu(int gioiHan) {

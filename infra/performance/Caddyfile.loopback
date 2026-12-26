@@ -1,0 +1,24 @@
+{
+    skip_install_trust
+    log {
+        format filter {
+            wrap json
+            fields {
+                request>uri delete
+                request>headers delete
+            }
+        }
+    }
+}
+
+https://app.phase6.localhost {
+    tls internal
+    reverse_proxy frontend:80
+}
+
+https://auth.phase6.localhost {
+    tls internal
+    @internal path /admin /admin/* /realms/master /realms/master/* /health /health/* /metrics /metrics/*
+    respond @internal 403
+    reverse_proxy keycloak:8080
+}

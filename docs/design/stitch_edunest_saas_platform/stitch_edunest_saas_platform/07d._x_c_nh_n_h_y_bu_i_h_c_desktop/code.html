@@ -1,0 +1,185 @@
+<!DOCTYPE html><html lang="vi"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Xác nhận Hủy buổi học — EduNest Signature</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#2856D9',
+        'on-primary': '#FFFFFF',
+        'primary-soft': '#EFF0FF',
+        'on-primary-soft': '#1E3FA8',
+        'navy': '#14243D',
+        'on-navy': '#FFFFFF',
+        'navy-soft': '#21314A',
+        'surface': '#F6F5F0',
+        'surface-lowest': '#FFFFFF',
+        'surface-low': '#F2F1EC',
+        'surface-high': '#E3E3DE',
+        'on-surface': '#14243D',
+        'on-surface-muted': '#4B5565',
+        'outline': '#CBD2DE',
+        'outline-strong': '#8791A2',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-soft': '#DCFCE7',
+        'on-success-soft': '#14532D',
+        'warning': '#9B4500',
+        'on-warning': '#FFFFFF',
+        'warning-soft': '#FFEDE5',
+        'on-warning-soft': '#532200',
+        'error': '#B91C1C',
+        'on-error': '#FFFFFF',
+        'error-soft': '#FFEDEA',
+        'on-error-soft': '#690005',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'base': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+      },
+      fontFamily: {
+        'display': ['"Crimson Pro"', 'sans-serif'],
+        'headline': ['"Be Vietnam Pro"', 'sans-serif'],
+        'title': ['"Be Vietnam Pro"', 'sans-serif'],
+        'body': ['"Be Vietnam Pro"', 'sans-serif'],
+        'label': ['"Be Vietnam Pro"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-sm': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased min-h-[1024px] relative" data-stitch-vh="min-h-[1024px]===min-h-screen">
+  <!-- Dimmed Background -->
+  <div class="min-h-[1024px] flex opacity-50 pointer-events-none select-none" aria-hidden="true" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <aside class="w-60 shrink-0 bg-navy text-on-navy min-h-[1024px] hidden lg:flex flex-col p-base" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="font-headline text-headline-sm text-on-navy">EduNest · Anh ngữ Minh Trí</div>
+    </aside>
+    <div class="flex-1 bg-surface p-lg">
+      <div class="h-12 bg-surface-lowest border border-outline rounded"></div>
+    </div>
+  </div>
+
+  <!-- Centered Modal -->
+  <div class="fixed inset-0 bg-navy/45 z-30 flex items-center justify-center p-base overflow-y-auto">
+    <section role="dialog" aria-modal="true" aria-labelledby="cancel-title" class="w-full max-w-[540px] bg-surface-lowest border border-outline rounded-md shadow-xl overflow-hidden">
+      <!-- Header -->
+      <div class="px-lg py-base border-b border-outline flex items-center justify-between gap-sm">
+        <div class="flex items-center gap-sm">
+          <span class="w-10 h-10 rounded bg-error-soft text-error flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">event_busy</span>
+          </span>
+          <h1 id="cancel-title" class="font-headline text-headline-md text-navy">Xác nhận hủy 1 buổi học</h1>
+        </div>
+        <button type="button" aria-label="Đóng hộp thoại" class="w-11 h-11 rounded border border-outline flex items-center justify-center text-navy hover:bg-surface-low shrink-0">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <!-- Body -->
+      <div class="p-lg flex flex-col gap-base">
+        <!-- Scope Guarantee Banner -->
+        <div class="p-md rounded bg-warning-soft border border-warning/30 flex items-start gap-sm">
+          <span class="material-symbols-outlined text-[20px] text-warning shrink-0 mt-0.5" aria-hidden="true">info</span>
+          <p class="font-body text-body-sm text-on-warning-soft">
+            Thao tác này chỉ hủy <strong>duy nhất 1 buổi học chưa điểm danh</strong> bên dưới. Buổi đã hủy vẫn hiển thị trên lịch để đối chiếu; các buổi khác và trạng thái lớp học được giữ nguyên.
+          </p>
+        </div>
+
+        <!-- Target Session Card -->
+        <div class="p-base rounded bg-surface-low border border-outline flex flex-col gap-xs">
+          <div class="font-title text-title-md text-navy">IELTS Foundation K14</div>
+          <div class="flex flex-wrap items-center justify-between gap-xs font-body text-body-sm text-on-surface-muted">
+            <span class="font-mono text-mono-sm text-navy tabular-nums">Thứ Tư, 23/12/2026 · 17:45 – 19:15</span>
+            <span>Giáo viên: <strong class="text-navy font-medium">Cô Trần Thu Hà</strong></span>
+          </div>
+        </div>
+
+        <!-- Reason Input -->
+        <div class="flex flex-col gap-xs">
+          <label for="cancel-reason" class="font-label text-label-lg text-navy">Lý do hủy buổi học</label>
+          <input id="cancel-reason" type="text" value="Giáo viên có việc đột xuất" class="w-full min-h-11 px-md rounded bg-surface-low border border-outline text-body-md text-navy focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <p class="font-body text-body-sm text-on-surface-muted">Ghi chú nội bộ cho quản trị viên; cổng phụ huynh mặc định chỉ hiển thị trạng thái hủy và ngày học bù.</p>
+        </div>
+
+        <!-- Follow-on Makeup Option -->
+        <label class="flex items-start gap-sm p-md rounded border border-outline bg-surface-lowest cursor-pointer">
+          <input type="checkbox" checked class="mt-1 w-4 h-4 rounded border-outline-strong text-primary focus:ring-primary">
+          <div>
+            <div class="font-label text-label-lg text-navy">Đưa vào danh sách &#34;Cần xếp học bù&#34;</div>
+            <div class="font-body text-body-sm text-on-surface-muted">Giúp theo dõi các buổi đã hủy nhưng chưa có lịch học bù liên kết.</div>
+          </div>
+        </label>
+      </div>
+
+      <!-- Footer -->
+      <div class="px-lg py-base border-t border-outline bg-surface-low flex flex-wrap items-center justify-between gap-sm">
+        <button type="button" class="min-h-11 px-base rounded border border-outline bg-surface-lowest text-navy font-label text-label-lg hover:bg-surface-low">Quay lại</button>
+        <div class="flex flex-wrap items-center gap-sm">
+          <button type="button" class="min-h-11 px-base rounded border border-navy bg-surface-lowest text-navy font-label text-label-lg hover:bg-surface-low">Hủy &amp; xếp lịch bù ngay</button>
+          <button type="button" class="min-h-11 px-base rounded bg-error text-on-error font-label text-label-lg hover:bg-error/90">Xác nhận hủy buổi</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+
+</body></html>

@@ -1,0 +1,3 @@
+ALTER TABLE tai_khoan
+    ADD COLUMN bi_khoa BOOLEAN NOT NULL DEFAULT FALSE,
+    ADD COLUMN khoa_lan_cuoi TIMESTAMPTZ;

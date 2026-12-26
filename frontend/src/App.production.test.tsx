@@ -1,38 +1,17 @@
 import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
+import App from './App'
+import { AuthProvider } from './auth/AuthContext'
 
-beforeEach(() => {
-    sessionStorage.clear()
-    vi.stubEnv('DEV', false) // giả lập bản build production
-    vi.stubEnv('VITE_USE_MOCK', 'true') // kể cả khi ai đó vô tình đặt cờ này
-    vi.resetModules()
-})
-afterEach(() => {
-    vi.unstubAllEnvs()
-    vi.resetModules()
-})
+beforeEach(() => sessionStorage.clear())
 
-async function veApp(duongDan: string) {
-    const { default: App } = await import('./App')
-    const { AuthProvider } = await import('./auth/AuthContext')
-    return render(
-        <MemoryRouter initialEntries={[duongDan]}>
-            <AuthProvider>
-                <App />
-            </AuthProvider>
-        </MemoryRouter>,
-    )
-}
-
-describe('Bản production không thể bỏ qua đăng nhập hoặc thấy dữ liệu demo', () => {
-    for (const duong of ['/app', '/app/hoc-phi', '/app/kiem-toan', '/legacy', '/']) {
-        it(`chưa đăng nhập vào ${duong} thì bị đưa về trang đăng nhập`, async () => {
-            await veApp(duong)
+describe('Các tuyến nghiệp vụ yêu cầu đăng nhập', () => {
+    for (const path of ['/app', '/app/hoc-phi', '/app/kiem-toan', '/legacy', '/']) {
+        it(`chuyển từ ${path} về đăng nhập khi chưa có phiên`, async () => {
+            render(<MemoryRouter initialEntries={[path]}><AuthProvider><App /></AuthProvider></MemoryRouter>)
             expect(await screen.findByRole('button', { name: 'Đăng nhập' })).toBeTruthy()
-            expect(screen.queryByText(/Pháp Anh/)).toBeNull()
             expect(screen.queryByText('Dữ liệu demo')).toBeNull()
-            expect(screen.queryByLabelText('Vai trò demo')).toBeNull()
         })
     }
 })

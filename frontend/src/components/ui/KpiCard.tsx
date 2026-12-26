@@ -6,7 +6,7 @@ interface KpiCardProps {
     icon: LucideIcon
     tone?: Tone
     label: string
-    value: string
+    value: string | number
     hint?: string
 }
 

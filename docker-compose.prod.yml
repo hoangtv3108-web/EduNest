@@ -39,13 +39,14 @@ services:
       # Các biến dưới đây được file realm thay vào (${...}) khi import lần đầu
       APP_URL: https://${APP_DOMAIN:?Thiếu APP_DOMAIN trong .env}
       KC_BACKEND_CLIENT_SECRET: ${KEYCLOAK_CLIENT_SECRET:?Thiếu KEYCLOAK_CLIENT_SECRET trong .env}
-      SMTP_HOST: ${SMTP_HOST:?Thiếu SMTP_HOST trong .env}
-      SMTP_PORT: ${SMTP_PORT:-587}
-      SMTP_USER: ${SMTP_USER:?Thiếu SMTP_USER trong .env}
-      SMTP_PASSWORD: ${SMTP_PASSWORD:?Thiếu SMTP_PASSWORD trong .env}
-      SMTP_FROM: ${SMTP_FROM:?Thiếu SMTP_FROM trong .env}
+      SMTP_HOST: ${KEYCLOAK_SMTP_HOST:-127.0.0.1}
+      SMTP_PORT: ${KEYCLOAK_SMTP_PORT:-9}
+      SMTP_USER: ${KEYCLOAK_SMTP_USER:-fixture}
+      SMTP_PASSWORD: ${KEYCLOAK_SMTP_PASSWORD:-}
+      SMTP_FROM: ${KEYCLOAK_SMTP_FROM:-no-reply@example.invalid}
     volumes:
       - ./infra/keycloak-prod/edunest-realm.prod.json:/opt/keycloak/data/import/edunest-realm.json:ro
+      - ./infra/keycloak-theme/edunest:/opt/keycloak/themes/edunest:ro
     ports:
       - "127.0.0.1:8081:8080"
     depends_on:
@@ -71,11 +72,24 @@ services:
       SMTP_PORT: ${SMTP_PORT:-587}
       SMTP_USER: ${SMTP_USER}
       SMTP_PASSWORD: ${SMTP_PASSWORD}
+      SMTP_AUTH: ${SMTP_AUTH:-true}
+      SMTP_STARTTLS: ${SMTP_STARTTLS:-true}
+      SMTP_STARTTLS_REQUIRED: ${SMTP_STARTTLS_REQUIRED:-true}
+      SMTP_CONNECT_TIMEOUT_MS: ${SMTP_CONNECT_TIMEOUT_MS:-5000}
+      SMTP_READ_TIMEOUT_MS: ${SMTP_READ_TIMEOUT_MS:-10000}
+      SMTP_WRITE_TIMEOUT_MS: ${SMTP_WRITE_TIMEOUT_MS:-10000}
       NHAC_NO_EMAIL_FROM: ${SMTP_FROM}
-      NHAC_NO_KENH_GUI: ${NHAC_NO_KENH_GUI:-EMAIL}
-      ZALO_ZNS_WEBHOOK_URL: ${ZALO_ZNS_WEBHOOK_URL:-}
-      ZALO_ZNS_ACCESS_TOKEN: ${ZALO_ZNS_ACCESS_TOKEN:-}
-      ZALO_ZNS_TEMPLATE_ID: ${ZALO_ZNS_TEMPLATE_ID:-}
+      NOTIFICATION_ENABLED: ${NOTIFICATION_ENABLED:-false}
+      NOTIFICATION_SCHEDULER_ENABLED: ${NOTIFICATION_SCHEDULER_ENABLED:-false}
+      SMS_ENABLED: ${SMS_ENABLED:-false}
+      EMAIL_FALLBACK_ENABLED: ${EMAIL_FALLBACK_ENABLED:-false}
+      EMAIL_FALLBACK_TENANT_DAILY_LIMIT: ${EMAIL_FALLBACK_TENANT_DAILY_LIMIT:-10}
+      EMAIL_FALLBACK_GLOBAL_DAILY_LIMIT: ${EMAIL_FALLBACK_GLOBAL_DAILY_LIMIT:-100}
+      SMS_PROVIDER: ${SMS_PROVIDER:-twilio}
+      SMS_TWILIO_ACCOUNT_SID: ${SMS_TWILIO_ACCOUNT_SID:-}
+      SMS_TWILIO_API_KEY: ${SMS_TWILIO_API_KEY:-}
+      SMS_TWILIO_API_SECRET: ${SMS_TWILIO_API_SECRET:-}
+      SMS_BRANDNAME: ${SMS_BRANDNAME:-}
     depends_on:
       db:
         condition: service_healthy
@@ -115,8 +129,10 @@ services:
 
   backup:
     image: postgres:18
+    profiles: [ "backup" ]
     restart: unless-stopped
     entrypoint: [ "/bin/sh", "/backup.sh" ]
+    command: [ "--loop" ]
     environment:
       PGHOST: db
       PGUSER: ${POSTGRES_ADMIN_USER:-edunest}

@@ -1,0 +1,229 @@
+<!DOCTYPE html><html lang="vi"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chọn lọc &amp; Xem trước Nhắc học phí (Mobile) — EduNest Signature</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#2856D9',
+        'on-primary': '#FFFFFF',
+        'primary-soft': '#EFF0FF',
+        'on-primary-soft': '#1E3FA8',
+        'navy': '#14243D',
+        'on-navy': '#FFFFFF',
+        'navy-soft': '#21314A',
+        'surface': '#F6F5F0',
+        'surface-lowest': '#FFFFFF',
+        'surface-low': '#F2F1EC',
+        'surface-high': '#E3E3DE',
+        'on-surface': '#14243D',
+        'on-surface-muted': '#4B5565',
+        'outline': '#CBD2DE',
+        'outline-strong': '#8791A2',
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-soft': '#DCFCE7',
+        'on-success-soft': '#14532D',
+        'warning': '#9B4500',
+        'on-warning': '#FFFFFF',
+        'warning-soft': '#FFEDE5',
+        'on-warning-soft': '#532200',
+        'error': '#B91C1C',
+        'on-error': '#FFFFFF',
+        'error-soft': '#FFEDEA',
+        'on-error-soft': '#690005',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'base': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+      },
+      fontFamily: {
+        'display': ['"Crimson Pro"', 'sans-serif'],
+        'headline': ['"Be Vietnam Pro"', 'sans-serif'],
+        'title': ['"Be Vietnam Pro"', 'sans-serif'],
+        'body': ['"Be Vietnam Pro"', 'sans-serif'],
+        'label': ['"Be Vietnam Pro"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-sm': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased min-h-[884px]" data-stitch-vh="min-h-[884px]===min-h-screen">
+  <div class="min-h-[884px] flex flex-col" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <header class="bg-navy text-on-navy px-base py-sm flex items-center justify-between gap-sm sticky top-0 z-20">
+      <div class="flex items-center gap-sm min-w-0">
+        <button type="button" onclick="document.getElementById(&#39;mobile-drawer&#39;).showModal()" aria-label="Mở menu" class="w-11 h-11 rounded flex items-center justify-center text-on-navy hover:bg-navy-soft shrink-0">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">menu</span>
+        </button>
+        <div class="min-w-0">
+          <h1 class="font-headline text-headline-sm text-on-navy truncate">Nhắc học phí</h1>
+          <div class="font-body text-body-sm text-on-navy/75 truncate">Chọn &amp; Xem trước Email</div>
+        </div>
+      </div>
+      <span class="px-sm py-0.5 rounded bg-primary-soft text-on-primary-soft font-label text-label-sm shrink-0">Email sẵn sàng</span>
+    </header>
+
+    <main class="flex-1 px-base py-base flex flex-col gap-base pb-28">
+      <!-- Channel Notice -->
+      <section class="p-sm rounded bg-warning-soft text-on-warning-soft font-body text-body-sm">
+        Chỉ gửi qua <strong>Email</strong>. SMS hiện chỉ chạy thử nghiệm trên <strong>eSMS Sandbox</strong>.
+      </section>
+
+      <!-- Step 1: Select Eligible Students -->
+      <section class="bg-surface-lowest border border-outline rounded-md flex flex-col">
+        <div class="p-base border-b border-outline">
+          <h2 class="font-headline text-headline-sm text-navy">Bước 1. Chọn học viên (2/3)</h2>
+          <p class="font-body text-body-sm text-on-surface-muted">Đã chọn 2 học viên đủ điều kiện gửi Email</p>
+        </div>
+
+        <div class="divide-y divide-outline">
+          <label class="p-base flex items-center gap-sm cursor-pointer">
+            <input type="checkbox" checked class="w-5 h-5 rounded border-outline-strong text-primary focus:ring-primary shrink-0">
+            <div class="flex-1 min-w-0">
+              <div class="flex flex-wrap items-baseline justify-between gap-x-sm gap-y-xs">
+                <span class="font-title text-title-md text-navy break-words">Nguyễn Hoàng Gia Bảo</span>
+                <span class="font-mono text-mono-md text-error font-semibold tabular-nums whitespace-nowrap">3.600.000 ₫</span>
+              </div>
+              <div class="font-body text-body-sm text-on-surface-muted mt-xs break-words">
+                Tháng 12/2026 · Hạn 11/12/2026 · huong.nguyen@example.com
+              </div>
+              <span class="inline-block mt-xs px-sm py-0.5 rounded bg-success-soft text-on-success-soft font-label text-label-sm">Đủ điều kiện · Đã đồng ý Email</span>
+            </div>
+          </label>
+
+          <label class="p-base flex items-center gap-sm cursor-pointer">
+            <input type="checkbox" checked class="w-5 h-5 rounded border-outline-strong text-primary focus:ring-primary shrink-0">
+            <div class="flex-1 min-w-0">
+              <div class="flex flex-wrap items-baseline justify-between gap-x-sm gap-y-xs">
+                <span class="font-title text-title-md text-navy break-words">Trần Khánh Vy</span>
+                <span class="font-mono text-mono-md text-error font-semibold tabular-nums whitespace-nowrap">2.800.000 ₫</span>
+              </div>
+              <div class="font-body text-body-sm text-on-surface-muted mt-xs break-words">
+                Tháng 12/2026 · Hạn 14/12/2026 · tuan.tran@example.com
+              </div>
+              <span class="inline-block mt-xs px-sm py-0.5 rounded bg-success-soft text-on-success-soft font-label text-label-sm">Đủ điều kiện · Đã đồng ý Email</span>
+            </div>
+          </label>
+
+          <div class="p-base flex items-center gap-sm bg-surface-low">
+            <input type="checkbox" disabled class="w-5 h-5 rounded border-outline text-on-surface-muted cursor-not-allowed shrink-0">
+            <div class="flex-1 min-w-0">
+              <div class="flex flex-wrap items-baseline justify-between gap-x-sm gap-y-xs">
+                <span class="font-title text-title-md text-on-surface-muted break-words">Lê Minh Khôi</span>
+                <span class="font-mono text-mono-md text-on-surface-muted tabular-nums whitespace-nowrap">2.400.000 ₫</span>
+              </div>
+              <div class="font-body text-body-sm text-on-surface-muted mt-xs break-words">
+                Tháng 12/2026 · Hạn 16/12/2026 · Chưa có Email phụ huynh
+              </div>
+              <span class="inline-block mt-xs px-sm py-0.5 rounded bg-warning-soft text-on-warning-soft font-label text-label-sm">Không đủ điều kiện Email</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Step 2: Email Preview -->
+      <section class="bg-surface-lowest border border-outline rounded-md p-base flex flex-col gap-sm">
+        <div class="pb-sm border-b border-outline">
+          <h2 class="font-headline text-headline-sm text-navy">Bước 2. Xem trước Email</h2>
+          <p class="font-body text-body-sm text-on-surface-muted">Mẫu cho: Nguyễn Hoàng Gia Bảo</p>
+        </div>
+
+        <div class="bg-surface-low border border-outline rounded p-sm flex flex-col gap-xs text-body-sm break-words">
+          <div><strong class="text-navy">Người nhận:</strong> huong.nguyen@example.com</div>
+          <div><strong class="text-navy">Tiêu đề:</strong> [Anh ngữ Minh Trí] Nhắc học phí tháng 12/2026 — Nguyễn Hoàng Gia Bảo</div>
+          <hr class="border-outline my-xs">
+          <p class="text-on-surface leading-relaxed">
+            Kính gửi Chị Nguyễn Thị Hương,<br><br>
+            Trung tâm Anh ngữ Minh Trí xin thông báo khoản học phí <strong>tháng 12/2026</strong> của học viên <strong>Nguyễn Hoàng Gia Bảo</strong> hiện đã đến hạn:<br>
+            • Số tiền: <strong class="font-mono text-error tabular-nums">3.600.000 ₫</strong><br>
+            • Hạn đóng: <strong class="font-mono tabular-nums">11/12/2026</strong><br><br>
+            Quý phụ huynh vui lòng hoàn tất học phí tại quầy giáo vụ hoặc liên hệ trung tâm để được hỗ trợ.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <!-- Sticky Bottom Confirmation Bar -->
+    <div class="fixed bottom-0 inset-x-0 bg-surface-lowest border-t border-outline p-base z-20">
+      <button type="button" class="w-full min-h-[44px] rounded bg-primary text-on-primary font-label text-label-lg hover:bg-navy">
+        Xác nhận gửi 2 Email nhắc phí
+      </button>
+    </div>
+  </div>
+
+  <dialog id="mobile-drawer" class="m-0 p-0 h-full max-h-full w-72 bg-navy text-on-navy backdrop:bg-navy/50">
+    <div class="p-base border-b border-on-navy/10 flex items-center justify-between">
+      <span class="font-headline text-headline-sm text-on-navy">EduNest</span>
+      <button type="button" onclick="document.getElementById(&#39;mobile-drawer&#39;).close()" aria-label="Đóng menu" class="w-11 h-11 rounded flex items-center justify-center text-on-navy hover:bg-navy-soft">
+        <span class="material-symbols-outlined" aria-hidden="true">close</span>
+      </button>
+    </div>
+    <nav class="p-md flex flex-col gap-xs">
+      <a href="#" class="min-h-[44px] flex items-center px-sm rounded text-on-navy/85 font-label text-label-lg">Tổng quan</a>
+      <a href="#" class="min-h-[44px] flex items-center px-sm rounded text-on-navy/85 font-label text-label-lg">Công nợ quá hạn</a>
+      <a href="#" aria-current="page" class="min-h-[44px] flex items-center px-sm rounded bg-primary text-on-primary font-label text-label-lg">Nhắc học phí</a>
+    </nav>
+  </dialog>
+
+
+</body></html>
